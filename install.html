@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>탭달리기 앱 설치</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="100m 탭 달리기 · TAP DASH">
+<meta property="og:description" content="링크 받은 사람끼리 탭 연타로 100m 대결! 로그인 없이 바로 시작">
+<meta property="og:image" content="https://jullakim.github.io/jullakim/icons/og.png">
+<meta property="og:url" content="https://jullakim.github.io/jullakim/">
+<meta name="theme-color" content="#d82800">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fcfcfc;font:18px/1.5 "Do Hyeon",system-ui,sans-serif}
+header{background:#d82800;border-bottom:4px solid #f8b800;padding:18px 16px;padding-top:max(18px,env(safe-area-inset-top));display:flex;gap:14px;align-items:center}
+header img{width:64px;height:64px;image-rendering:pixelated;border:3px solid #fff}
+h1{font:16px/1.4 "Press Start 2P",monospace;margin:0;text-shadow:2px 2px #000}
+h1 small{display:block;font:18px "Do Hyeon",sans-serif;margin-top:6px}
+main{max-width:640px;margin:0 auto;padding:16px}
+section{background:#0c0c24;border:3px solid #2c2c6c;padding:16px;margin-top:16px}
+section.me{border-color:#f8b800}
+h2{margin:0 0 10px;font-weight:400;font-size:24px;color:#f8b800}
+ol{margin:0;padding-left:22px}li{margin:6px 0}
+.btn{display:flex;align-items:center;justify-content:center;min-height:58px;margin-top:12px;background:#d82800;color:#fff;text-decoration:none;font-size:21px;box-shadow:inset -4px -4px #881400,inset 4px 4px #fc7460}
+.btn.b{background:#0058f8;box-shadow:inset -4px -4px #002890,inset 4px 4px #6cb4fc}
+.s{color:#9c9c9c;font-size:15px;margin-top:10px}
+</style></head><body>
+<header><img src="icons/icon-192.png" alt=""><h1>TAP DASH 100M<small>탭달리기 앱 설치</small></h1></header>
+<main>
+<section id="and"><h2>안드로이드</h2>
+<ol><li><b>크롬</b>으로 이 페이지를 열어요 (카톡 안에서 열었다면 오른쪽 위 ⋮ → 다른 브라우저로 열기).</li><li>아래 ‘게임 바로 하기’로 들어가 상단 <b>‘앱 설치’</b> 버튼을 누르거나, 크롬 메뉴 ⋮ → <b>‘앱 설치’</b>(또는 ‘홈 화면에 추가’)를 눌러요.</li><li>홈 화면의 탭달리기 아이콘으로 앱처럼 실행돼요.</li></ol>
+<p class="s">플레이스토어 없이 바로 설치되는 방식이라 경고창 없이 깔려요.</p>
+</section>
+<section id="ios"><h2>아이폰</h2>
+<ol><li><b>Safari</b>로 이 페이지를 열어요 (카톡 안에서 열었다면 오른쪽 아래 ··· → Safari로 열기).</li><li>아래 버튼으로 게임을 연 다음, 하단 <b>공유 버튼(□↑)</b>을 눌러요.</li><li><b>‘홈 화면에 추가’</b> → 추가. 홈 화면의 탭달리기 아이콘으로 앱처럼 실행돼요.</li></ol>
+<p class="s">애플은 앱스토어 밖에서 앱 파일을 설치할 수 없게 막아 두어서, 아이폰은 이 방법이 설치 방법이에요. 전체 화면·아이콘·소리 모두 앱과 똑같이 동작해요.</p>
+</section>
+<a class="btn b" href="./">게임 바로 하기</a>
+<p class="s">앱·아이폰·웹 어디서 들어와도 같은 방 코드면 함께 달릴 수 있어요. 앱에서는 ‘코드로 참가’에 친구 방 코드를 넣으세요.</p>
+</main>
+<script>{const ua=navigator.userAgent;const ios=/iphone|ipad|ipod/i.test(ua);const m=document.querySelector('main');const t=document.getElementById(ios?'ios':/android/i.test(ua)?'and':'');if(t){t.classList.add('me');m.insertBefore(t,m.firstChild)}}</script>
+</body></html>

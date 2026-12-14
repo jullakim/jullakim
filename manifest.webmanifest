@@ -1,0 +1,17 @@
+{
+  "name": "100m 탭 달리기 · TAP DASH",
+  "short_name": "탭달리기",
+  "description": "링크로 모인 친구들과 탭 연타로 겨루는 8비트 100m 달리기",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#d82800",
+  "lang": "ko",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
