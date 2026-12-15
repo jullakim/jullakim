@@ -1,0 +1,17 @@
+{
+  "name": "나이스샷! 건백이!",
+  "short_name": "건백이",
+  "description": "링크로 모여 4명이 한 카트로 도는 8비트 도트 골프 18홀",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c0814",
+  "theme_color": "#1d5c34",
+  "lang": "ko",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
