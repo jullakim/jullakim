@@ -7,6 +7,14 @@
 <meta name="claude:search" content="16-bit pixel art online golf game for phones and browsers. Check in at the clubhouse, change into golf wear, pick a Korean regional course and play 18 vertical holes with a three-tap gauge, alone, with AI partners or with other people who opened the same link, matched four to a cart in arrival order. Retro arcade sports style with chibi characters, a SmartScore-style scorecard and NICE SHOT pop-ups.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
 <meta name="theme-color" content="#1d5c34">
+<script>
+/* 카카오톡 등 앱 안 브라우저로 열리면 휴대폰 기본 브라우저로 넘기기 */
+(function(){var ua=navigator.userAgent||'',u=location.href;
+ if(/KAKAOTALK/i.test(ua)){window.__inapp='kakao';var once=0;try{once=sessionStorage.getItem('gbExt');sessionStorage.setItem('gbExt','1')}catch(e){}if(!once)setTimeout(function(){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u)},150)}
+ else if(/Line\//i.test(ua)&&u.indexOf('openExternalBrowser=1')<0){location.replace(u+(u.indexOf('?')<0?'?':'&')+'openExternalBrowser=1');window.__inapp='line'}
+ else if(/FBAN|FBAV|Instagram|NAVER\(inapp|DaumApps|everytimeApp|BAND\//i.test(ua)){window.__inapp='other'}
+})();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -164,10 +172,19 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
  </div>
 </div>
 
+<div id="inapp" class="overlay hidden"><div class="panel">
+ <div class="title" style="font-size:24px">브라우저로 열어 주세요</div>
+ <div class="sub">카카오톡 같은 앱 안 화면에서는 소리·온라인 연결·홈 화면 설치가 잘 안 될 수 있어요.</div>
+ <div class="lbl">안드로이드</div><div class="sub" style="text-align:left">오른쪽 아래(또는 위) <b>⋮</b> → <b>다른 브라우저로 열기</b></div>
+ <div class="lbl">아이폰</div><div class="sub" style="text-align:left">오른쪽 아래 <b>공유</b> 버튼 → <b>Safari로 열기</b></div>
+ <button class="btn big" id="inappChrome" style="width:100%">기본 브라우저로 열기</button>
+ <button class="btn" id="inappCopy" style="width:100%;margin-top:6px">주소 복사</button>
+ <button class="btn" id="inappStay" style="width:100%;margin-top:6px">그냥 여기서 하기</button>
+</div></div>
 <div id="create" class="overlay">
  <div class="panel">
   <div class="title">나이스샷!<br>건백이!</div>
-  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v1.1</b></div>
+  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v1.2</b></div>
   <canvas id="pv" class="pv" width="72" height="44"></canvas>
   <div class="lbl">성별</div>
   <div class="seg"><button class="btn on" data-g="M">남</button><button class="btn" data-g="F">여</button></div>
@@ -1356,7 +1373,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='1.1';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='1.2';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
@@ -1439,6 +1456,12 @@ function layout(){
  pv.style.width=dv.style.width=Math.min(288,innerWidth-80)+'px';
 }
 addEventListener('resize',layout);layout();
+
+/* 앱 안 브라우저 안내 */
+if(window.__inapp){const box=$('#inapp');setTimeout(()=>box.classList.remove('hidden'),200);
+ $('#inappChrome').onclick=()=>{const u=location.href;if(/Android/i.test(navigator.userAgent))location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';else location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u)};
+ $('#inappCopy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);popup('주소를 복사했어요. 브라우저에 붙여넣어 주세요','good small',2400)}catch(e){popup(location.href,'small',5000)}};
+ $('#inappStay').onclick=()=>box.classList.add('hidden')}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 requestAnimationFrame(loop);
 window.__G={NET,netQueue,netSync,queueList,activeCarts,mEvent,missions,getMoney,addMoney,openShop,bubble,SPINS,puttRec,updateAI,checkHoleEnd,holeOut,penalty,specialTee,startCut,finalResult,courseHoles,st,FLAGS,P,get scene(){return scene},hotspots,interact,openStart,shotPress,dist,get HO(){return HO},CLUBS,TNAME,reach,goScene,stTee};
