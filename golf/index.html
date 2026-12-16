@@ -101,6 +101,7 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
 .slot i{width:12px;height:12px;border:2px solid #000;flex:none}.slot small{margin-left:auto;opacity:.75;font-size:11px}
 #rbtns{position:absolute;left:6px;bottom:6px;display:flex;gap:4px}#rbtns .btn,#emoBar .btn{min-height:34px;padding:3px 8px;font-size:12px}
 #emoBar{position:absolute;left:6px;bottom:46px;display:flex;flex-wrap:wrap;gap:4px;max-width:72%}
+#chatRow{display:flex;gap:4px;width:100%}#chatIn{flex:1;min-width:0;font:13px Galmuri11,monospace;padding:6px;border:3px solid #000;background:#fff;color:#1a1020;border-radius:0}
 .item{display:flex;align-items:center;gap:8px;background:#14101c;border:2px solid #000;padding:6px 8px;margin-bottom:6px}.item i{width:22px;height:22px;border:3px solid #000;flex:none}.item span{flex:1;font-size:13px}.item small{display:block;opacity:.7;font-size:11px}
 .sc{width:100%;border-collapse:collapse;table-layout:fixed;margin:6px 0 2px;font-size:12px}
 .sc th,.sc td{border:1px solid #000;padding:3px 0;text-align:center}
@@ -141,7 +142,7 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
   <div id="hudR" class="hud"></div>
   <div id="pops"></div>
   <button id="muteBtn" class="btn sm" style="position:absolute;left:50%;top:4px;transform:translateX(-50%);min-height:28px;padding:2px 8px;font-size:11px;opacity:.85">BGM 켜짐</button>
-  <div id="rbtns" class="hidden"><button id="spinBtn" class="btn sm">스핀: 기본</button><button id="emoBtn" class="btn sm">말풍선</button></div>
+  <div id="rbtns" class="hidden"><button id="spinBtn" class="btn sm">스핀: 기본</button><button id="emoBtn" class="btn sm">말풍선·채팅</button></div>
   <div id="emoBar" class="hidden"></div>
   <div id="cutCard" class="hidden"><span id="cutSkip">탭하면 건너뛰기</span><div class="l" id="ccL"></div><div class="r"><canvas id="mini" width="48" height="72"></canvas><div id="ccR"></div></div></div>
   <div id="tutBox" class="hidden"></div>
@@ -184,7 +185,7 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
 <div id="create" class="overlay">
  <div class="panel">
   <div class="title">나이스샷!<br>건백이!</div>
-  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v1.2</b></div>
+  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v1.3</b></div>
   <canvas id="pv" class="pv" width="72" height="44"></canvas>
   <div class="lbl">성별</div>
   <div class="seg"><button class="btn on" data-g="M">남</button><button class="btn" data-g="F">여</button></div>
@@ -554,12 +555,12 @@ function shotPress(){ac();
  if(st.tut===3){st.gauge.pow=st.gauge.v;st.gauge.ph=2;st.tut=4;SFX.set();tutMsg('<b>③ 임팩트</b> 게이지가 다시 내려와요… 초록색 <b>정타</b> 구간에서 멈출게요');return}
  if(st.tut===5){st.tut=0;st.tutDone=true;tutMsg(null);strike(0);later(2.2,()=>popup('정타! 다음 샷부터는 직접 타이밍을 맞춰요','good small',2600));return}
  if(st.tut===2||st.tut===4)return;
- if(st.mode==='aim'){st.mode='gauge';st.gauge={ph:1,v:0,pow:0};SFX.tick();return}
+ if(st.mode==='aim'){st.mode='gauge';st.gauge={ph:1,v:0,pow:0,d:1,t:0};SFX.tick();return}
  if(st.mode!=='gauge')return;const g=st.gauge;
- if(g.ph===1){g.pow=Math.min(g.v,110);g.ph=2;SFX.set()}else if(g.ph===2)strike(g.v)}
+ if(g.ph===1){g.pow=Math.max(2,Math.min(g.v,110));g.ph=2;g.d=-1;g.t=0;SFX.set()}else if(g.ph===2)strike(g.v)}
 const SPINS=['기본','백스핀','탑스핀','드로우','페이드'];
 function launch(b,side,ci,lie,aim,pow,e,pm,sp=0){const c=CLUBS[ci];b.lipped=false;b.spinKeep=1;
- if(c.putt){const d=pm*pow/100,v0=Math.sqrt(2*FRIC[tGR]*d),a=aim-e*.004;b.vx=Math.cos(a)*v0;b.vy=Math.sin(a)*v0;b.vz=0;b.z=0;b.air=false;side.x=side.y=0}
+ if(c.putt){const d=pm*pow/100,v0=Math.sqrt(2*FRIC[tGR]*d),a=aim-e*.0025;b.vx=Math.cos(a)*v0;b.vy=Math.sin(a)*v0;b.vz=0;b.z=0;b.air=false;side.x=side.y=0}
  else{const lf=lieF(ci,lie);let carry=c.c*pow/100*lf;if(Math.abs(e)>3)carry*=1-Math.min(Math.abs(e),15)*.004;
   carry*=sp===1?.97:sp===2?1.03:1;
   const th=c.l*Math.PI/180*1.1*(sp===1?1.12:sp===2?.85:1),vh=Math.sqrt(carry*9.8/(2*Math.tan(th))),vz=vh*Math.tan(th),a=aim-e*.0035;
@@ -571,7 +572,7 @@ function strike(acc){
  const c=CLUBS[st.club],g=st.gauge;st.mode='flight';
  const pm=puttMax();
  st.strokes++;st.prev={x:st.ball.x,y:st.ball.y};st.shotFrom=st.lie;st.shotStart={x:st.ball.x,y:st.ball.y};
- let e=acc;if(g.pow>100)e+=(Math.random()-.5)*(g.pow-100)*.8;e=clamp(e,-15,15);if(Math.abs(e)<=3.5)e=0;st.shotE=e;
+ let e=acc;if(g.pow>100)e+=(Math.random()-.5)*(g.pow-100)*.8;e=clamp(e,-15,15);if(Math.abs(e)<=(c.putt?5:3.5))e=0;st.shotE=e;
  launch(st.ball,st.side,st.club,st.lie,st.aim,g.pow,e,pm,c.putt?0:st.spin);
  if(c.putt){st.pose='impact';later(.25,()=>{if(st.pose==='impact')st.pose='address'});SFX.putt();st.hitstop=1}
  else{st.pose='impact';later(.1,()=>{if(st.pose==='impact')st.pose='finish'});st.hitstop=3;SFX.hit();if(c.id==='DR'&&Math.abs(e)<=3.5)st.shake=4}
@@ -593,7 +594,7 @@ function physStep(b,side,ci,dt){
  if(sp<=dec||sp<.04){b.vx=b.vy=0;return'stop'}
  b.vx-=b.vx/sp*dec;b.vy-=b.vy/sp*dec;b.x+=b.vx*dt;b.y+=b.vy*dt;
  const dc=dist(b,h.pin);
- if(dc<.17){if(sp<1.7)return'holed';if(!b.lipped){b.lipped=true;const a=Math.atan2(b.vy,b.vx)+(Math.random()<.5?-1:1)*(.4+Math.random()*.5),s2=sp*.55;b.vx=Math.cos(a)*s2;b.vy=Math.sin(a)*s2;return'lip'}}
+ if(dc<.22){if(sp<2.1)return'holed';if(!b.lipped){b.lipped=true;const a=Math.atan2(b.vy,b.vx)+(Math.random()<.5?-1:1)*(.4+Math.random()*.5),s2=sp*.55;b.vx=Math.cos(a)*s2;b.vy=Math.sin(a)*s2;return'lip'}}
  if(dc>.6)b.lipped=false;return null}
 function step(dt){
  const b=st.ball,ev=physStep(b,st.side,st.club,dt);
@@ -632,7 +633,7 @@ function updateAI(dt){
    if(ev==='OB'||ev==='WA'){a.strokes++;const b=a.ball;b.vx=b.vy=b.vz=0;b.z=0;b.air=false;
     if(ev==='OB'){b.x=a.prev.x;b.y=a.prev.y}else{let x=b.x,y=b.y;const dx=a.prev.x-x,dy=a.prev.y-y,l=Math.hypot(dx,dy)||1;for(let i=0;i<200;i++){const t=terrainAt(x,y);if(t!==tWA&&t!==tOB)break;x+=dx/l;y+=dy/l}b.x=x+dx/l*2;b.y=y+dy/l*2}
     a.st='pen';a.t=1.5;a.pose='sad';break}
-   if(ev==='stop'){a.st='pen';a.t=.6;break}}
+   if(ev==='stop'){if(terrainAt(a.ball.x,a.ball.y)===tGR&&dist(a.ball,HO.pin)<=1.5&&a.strokes<HO.par*2){a.strokes++;a.ball.x=HO.pin.x;a.ball.y=HO.pin.y;aiFinish(a,scoreName(a.strokes-HO.par,a.strokes).replace(/!+$/,''));break}a.st='pen';a.t=.6;break}}
  }
 }
 function checkHoleEnd(){
@@ -653,6 +654,7 @@ function stopBall(){
  if(HO.par===3&&st.strokes===1&&t===tGR){const d=dist(b,HO.pin);if(d<st.stats.nearest)st.stats.nearest=d}
  later(.5,()=>{
   if(st.strokes>=HO.par*2)return pickup();
+  if(t===tGR&&dist(b,HO.pin)<=1.5){st.strokes++;st.puttLen=0;popup('OK! 컨시드','good small',1300);SFX.putt();b.x=HO.pin.x;b.y=HO.pin.y;return later(.5,holeOut)}
   if(!c.putt){
    if(Math.abs(st.shotE)<=3.5&&(t===tFW||t===tGR)){popup('NICE SHOT!!','good');SFX.fan();st.shake=5;st.pose='cheer';mEvent('nice');aiReact('good')}
    else if(t===tGR&&st.shotFrom!==tGR)popup('ON!','good');
@@ -859,7 +861,8 @@ function bubble(who,text,t=2.2){st.bubs=(st.bubs||[]).filter(b=>b.who!==who);st.
 function aiReact(kind){if(!st.group)return;const ais=st.group.map((g,i)=>g.kind==='net'?-1:i).filter(i=>i>=0);if(!ais.length)return;const a=ais[Math.floor(Math.random()*ais.length)],L=AIREPLY[kind];later(.6+Math.random()*.6,()=>{if(st.group)bubble(a,L[Math.floor(Math.random()*L.length)])})}
 function drawBubble(x,y,text){ctx.font='9px Galmuri11, monospace';const tw=Math.ceil(ctx.measureText(text).width)+8,bx=clamp(Math.round(x-tw/2),2,W-tw-2),by=Math.round(y);
  ctx.fillStyle='#000';ctx.fillRect(bx-1,by-1,tw+2,14);ctx.fillStyle='#fff';ctx.fillRect(bx,by,tw,12);ctx.fillRect(Math.round(x)-1,by+12,3,2);ctx.fillStyle='#1a1020';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(text,bx+4,by+6)}
-$('#emoBar').innerHTML=EMOS.map((e,i)=>`<button class="btn" data-emo="${i}">${e}</button>`).join('');
+$('#emoBar').innerHTML=EMOS.map((e,i)=>`<button class="btn" data-emo="${i}">${e}</button>`).join('')+'<div id="chatRow"><input id="chatIn" maxlength="20" placeholder="직접 입력 (20자)" enterkeyhint="send" autocomplete="off"><button class="btn" id="chatSend">보내기</button></div>';
+function sendChat(){const el=$('#chatIn'),m=el.value.replace(/\s+/g,' ').trim().slice(0,20);if(!m)return;bubble(-1,m,3.5);NET.chT=Date.now();NET.chM=m;SFX.talk();el.value='';el.blur();$('#emoBar').classList.add('hidden');if(Math.random()<.5)aiReact('chat')}
 /* ===== 온라인 (같은 링크를 연 사람끼리) ===== */
 const NET={room:null,grp:null,code:null,peers:[],gpeers:[],host:false,lastP:'',lastT:0,emoT:0,emoI:-1};
 const HEX=/^#[0-9a-fA-F]{6}$/,ONE=(v,l,d)=>l.includes(v)?v:d,HC=(v,d)=>typeof v==='string'&&HEX.test(v)?v:d;
@@ -907,7 +910,7 @@ function netLobbyPresence(){if(!NET.room)return;const now=performance.now();if(n
  const k=JSON.stringify(pr);if(k===NET.lastP)return;NET.lastP=k;NET.room.presence(pr).catch(()=>{})}
 function netRoundPresence(){if(!NET.grp)return;const now=performance.now();if(now-NET.lastGT<66)return;NET.lastGT=now;const b=st.ball,r1=v=>Math.round(v*10)/10;
  const pr={nm:LOOK.name,lk:compactLook(LOOK),h:st.holeNo,b:[r1(b.x),r1(b.y),r1(b.z)],o:[r1(st.golfer.x),r1(st.golfer.y)],a:Math.round(st.aim*100)/100,ps:st.mode==='gauge'?'back':st.pose,
-  s:st.strokes,dn:st.mode==='holed'||st.meDone?1:0,cd:st.card.map(r=>r.s),emo:NET.emoI>=0?{t:NET.emoT,i:NET.emoI}:null,on:st.mode==='done'?0:1};
+  s:st.strokes,dn:st.mode==='holed'||st.meDone?1:0,cd:st.card.map(r=>r.s),emo:NET.emoI>=0?{t:NET.emoT,i:NET.emoI}:null,ch:NET.chM?{t:NET.chT,m:NET.chM}:null,on:st.mode==='done'?0:1};
  NET.grp.presence(pr).catch(()=>{})}
 function netCard(pp){const cd=Array.isArray(pp.cd)?pp.cd.slice(0,18).map(v=>clamp(+v||0,1,10)):[];const h=+pp.h||1;
  if(pp.dn&&h===cd.length+1&&cd.length<18)cd.push(clamp(+pp.s||1,1,10));return cd.map((v,i)=>({par:st.holes[i]?st.holes[i].par:4,s:v,nm:''}))}
@@ -921,7 +924,8 @@ function netSync(){
   a.ball={x:+B[0]||0,y:+B[1]||0,z:clamp(+B[2]||0,0,80)};a.origin={x:+O[0]||0,y:+O[1]||0};a.aim=+q.a||-Math.PI/2;
   a.pose=ONE(q.ps,['address','back','impact','finish','cheer','sad'],'address');a.st=a.pose==='finish'?'flight':'net';a.strokes=+q.s||0;
   a.done=h>st.holeNo||(h===st.holeNo&&!!q.dn);a.hidden=h!==st.holeNo;
-  if(q.emo&&q.emo.t!==a.emoT){a.emoT=q.emo.t;const t=EMOS[+q.emo.i];if(t)bubble(i,t)}});
+  if(q.emo&&q.emo.t!==a.emoT){a.emoT=q.emo.t;const t=EMOS[+q.emo.i];if(t)bubble(i,t)}
+  if(q.ch&&q.ch.t!==a.chT){const fresh=a.chT!==undefined||Date.now()-q.ch.t<8000;a.chT=q.ch.t;if(fresh&&typeof q.ch.m==='string')bubble(i,q.ch.m.slice(0,20),3.5)}});
 }
 async function netJoin(code){if(!NET.room)return null;try{if(NET.grp){await NET.grp.leave().catch(()=>{});NET.grp=null}NET.grp=await NET.room.join(String(code).toLowerCase().replace(/[^a-z0-9_.-]/g,'').slice(0,40)||'cart');NET.code=code;
  NET.grp.onPeers(ch=>{NET.gpeers=ch.peers},()=>{NET.grp=null});return NET.grp}catch(e){return null}}
@@ -1358,7 +1362,8 @@ function update(dt){
   if(st.tut===2){g.v+=dt*sp;if(g.v>=st.tutPow){g.v=st.tutPow;st.tut=3;SFX.set();tutMsg(`<b>② 파워 결정!</b> 지금 ${Math.round(g.v)}% — 이 지점에서 탭하면 파워가 정해져요<small>▼ 화면이나 SHOT을 탭!</small>`,'tp')}}
   else if(st.tut===4){g.v-=dt*sp;if(g.v<=0){g.v=0;st.tut=5;SFX.set();tutMsg('<b>③ 여기가 정타!</b> 게이지가 초록색 <b>정타</b> 구간에 왔어요. 이때 탭하면 공이 똑바로 날아가요<small>▼ 화면이나 SHOT을 탭!</small>','tz')}}
   else if(st.tut===3||st.tut===5){}
-  else if(g.ph===1){g.v+=dt*sp;if(g.v>=115){g.pow=110;g.ph=2;SFX.set()}}else if(g.ph===2){g.v-=dt*sp;if(g.v<=-15)strike(-15)}}
+  else if(g.ph===1){g.t=(g.t||0)+dt;g.v+=dt*sp*(g.d||1);if(g.v>=115){g.v=115;g.d=-1}else if(g.v<=0){g.v=0;g.d=1}if(g.t>12){g.pow=Math.max(2,Math.min(g.v,110));g.ph=2;g.d=-1;g.t=0;SFX.set()}}
+  else if(g.ph===2){g.t=(g.t||0)+dt;g.v+=dt*sp*(g.d||-1);if(g.v<=-15){g.v=-15;g.d=1}else if(g.d>0&&g.v>=15){g.v=15;g.d=-1}if(g.t>12){popup('시간 초과 · 자동 임팩트','bad small',1300);strike(g.v)}}}
  if(st.mode==='flight'){accum+=dt;while(accum>=1/60){step(1/60);accum-=1/60;if(st.mode!=='flight'){accum=0;break}}}
  if(st.mode==='aim'&&st.aimHold){st.aimHoldT+=dt;st.aim+=st.aimHold*(isPutt()?.1:.5)*Math.min(1,.25+st.aimHoldT*1.2)*dt;st.aimTouched=true}
  if(!HO)return;
@@ -1373,7 +1378,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='1.2';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='1.3';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
@@ -1382,6 +1387,7 @@ const down=(el,fn)=>el.addEventListener('pointerdown',e=>{e.preventDefault();fn(
 st.spin=0;
 down($('#spinBtn'),()=>{if(st.mode!=='aim'||isPutt())return;st.spin=(st.spin+1)%SPINS.length;SFX.tick();$('#spinBtn').textContent='스핀: '+SPINS[st.spin]});
 down($('#emoBtn'),()=>{$('#emoBar').classList.toggle('hidden')});
+down($('#chatSend'),sendChat);
 document.querySelectorAll('[data-emo]').forEach(b=>down(b,()=>{bubble(-1,EMOS[+b.dataset.emo]);NET.emoT=Date.now();NET.emoI=+b.dataset.emo;SFX.talk();$('#emoBar').classList.add('hidden');if(Math.random()<.6)aiReact('chat')}));
 down($('#muteBtn'),()=>{ac();bgm.muted=!bgm.muted;try{localStorage.setItem('gunbaek_mute',bgm.muted?'1':'0')}catch(e){}$('#muteBtn').textContent=bgm.muted?'BGM 꺼짐':'BGM 켜짐'});
 $('#muteBtn').textContent=bgm.muted?'BGM 꺼짐':'BGM 켜짐';
@@ -1404,7 +1410,7 @@ cv.addEventListener('pointermove',e=>{if(dragging&&st.mode==='aim')aimAt(e)});
 cv.addEventListener('pointerup',()=>dragging=false);
 function aimAt(e){const p=canvasXY(e),c=st.cam,wx=(p.x-W/2)/c.s+c.x,wy=(p.y-H/2)/c.s+c.y;st.aim=Math.atan2(wy-st.ball.y,wx-st.ball.x);st.aimTouched=true}
 const keys={};
-addEventListener('keydown',e=>{if(document.activeElement===$('#nameIn'))return;keys[e.code]=true;
+addEventListener('keydown',e=>{const ae=document.activeElement;if(ae&&ae.id==='chatIn'){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();sendChat()}return}if(ae===$('#nameIn'))return;keys[e.code]=true;
  if(st.mode==='scene'){if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!e.repeat){if(dlgOpen){const b=$('#dlgBtns .btn');b&&b.click()}else interact()}}else if(e.code.startsWith('Arrow'))e.preventDefault();return}
  if(e.code==='Space'){e.preventDefault();if(!e.repeat)shotPress()}
  else if(e.code==='ArrowLeft'){e.preventDefault();st.aimHold=-1;if(!e.repeat)st.aimHoldT=0}
