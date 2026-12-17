@@ -187,7 +187,7 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
 <div id="create" class="overlay">
  <div class="panel">
   <div class="title">나이스샷!<br>건백이!</div>
-  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v2.5</b></div>
+  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v2.6</b></div>
   <canvas id="pv" class="pv" width="72" height="44"></canvas>
   <div class="seg" id="acTabs"><button class="btn on" data-ac="in">로그인</button><button class="btn" data-ac="up">새 캐릭터 등록</button></div>
   <div class="acUp"><div class="lbl">성별</div>
@@ -910,12 +910,14 @@ function finalResult(){
  $('#resAw').innerHTML=[['최장 드라이브',S.longest?S.longest+'m':'기록 없음'],['니어리스트(파3)',S.nearest<99?S.nearest.toFixed(1)+'m':'기록 없음'],['버디 이상',`${S.birdies+S.eagles}개`],['베스트 스코어',nb?`${tot}타 (신기록!)`:`${best}타`],['획득 게임머니',`${(money+(myRank===1?2000:0)).toLocaleString()}G${myRank===1?' (1위 보너스)':''}`],['홀인원',S.hio?`${S.hio}회!!`:'다음 기회에']].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
  $('#resTable').innerHTML=cardHTML();
  $('#resAw').insertAdjacentHTML('beforeend',`<div style="grid-column:1/-1">통산 기록<b>${RC.rounds}라운드 · 평균 ${(RC.strokes/RC.rounds).toFixed(1)}타 · 최장 ${RC.longest}m</b></div>`);
- const bal=addMoney(money+(myRank===1?2000:0));$('#resAw').insertAdjacentHTML('beforeend',`<div style="grid-column:1/-1">지갑<b>${bal.toLocaleString()}G · 프로샵에서 사용 가능</b></div>`);
+ const bal=addMoney(money+(myRank===1?2000:0));$('#resAw').insertAdjacentHTML('beforeend',`<div style="grid-column:1/-1">지갑<b>${isDev()?'∞':bal.toLocaleString()}G · 프로샵에서 사용 가능</b></div>`);
  $('#result').classList.remove('hidden');SFX.fan();later(.5,()=>clap(24));
 }
 /* ===== 지갑 · 프로샵 · 미션 · 말풍선 ===== */
-function getMoney(){try{const v=localStorage.getItem('gunbaek_money');if(v==null){localStorage.setItem('gunbaek_money','3000');return 3000}return+v}catch(e){return 3000}}
-function addMoney(n){const v=getMoney()+n;try{localStorage.setItem('gunbaek_money',String(v))}catch(e){}hud();accSave();return v}
+const DEV_IDS=['주니핑'];const isDev=()=>!!(typeof ACC!=='undefined'&&ACC.id&&DEV_IDS.includes(ACC.id));
+const moneyTxt=()=>isDev()?'∞':getMoney().toLocaleString();
+function getMoney(){if(isDev())return 999999999;try{const v=localStorage.getItem('gunbaek_money');if(v==null){localStorage.setItem('gunbaek_money','3000');return 3000}return+v}catch(e){return 3000}}
+function addMoney(n){if(isDev()){hud();return getMoney()}const v=getMoney()+n;try{localStorage.setItem('gunbaek_money',String(v))}catch(e){}hud();accSave();return v}
 function owned(){try{return JSON.parse(localStorage.getItem('gunbaek_owned')||'[]')}catch(e){return[]}}
 const ownedC=k=>owned().filter(x=>x.startsWith(k+':')).map(x=>x.slice(k.length+1));
 const SHOP=[
@@ -929,7 +931,7 @@ const SHOPTABS=[['의류',['shirt','pants','cap','shoes','glove']],['볼',['ball
 let shopTab=0;
 function openShop(){$('#shop').classList.remove('hidden');setControls('none');renderShop()}
 function renderShop(){
- const own=owned();$('#shopSub').textContent=`보유 ${getMoney().toLocaleString()}G · 능력치 없는 외형 아이템이에요`;
+ const own=owned();$('#shopSub').textContent=`보유 ${moneyTxt()}G · 능력치 없는 외형 아이템이에요`;
  $('#shopTabs').innerHTML=SHOPTABS.map((t,i)=>`<button class="btn sm ${i===shopTab?'on':''}" data-st="${i}">${t[0]}</button>`).join('');
  const list=SHOP.filter(it=>SHOPTABS[shopTab][1].includes(it.k));
  $('#shopList').innerHTML=(shopTab===1?`<div class="item"><i style="background:#fff"></i><span>기본 화이트 볼</span><button class="btn sm ${!LOOK.ball||LOOK.ball==='#ffffff'?'on':''}" data-eq="ball:#ffffff">${!LOOK.ball||LOOK.ball==='#ffffff'?'장착 중':'장착'}</button></div>`:'')+
@@ -1124,7 +1126,7 @@ async function accSubmit(){
  $('#startBtn').disabled=false;$('#err').textContent='';mailInit();if(ACC._new){ACC._new=0;$('#create').classList.add('hidden');openLooks(false,()=>{accSave(true);enterClub()});return}enterClub()}
 let accT=null;function accSave(now){if(!ACC.id||!ACC.rec)return;clearTimeout(accT);accT=setTimeout(()=>{const r=ACC.rec;
  let best={},rc={};try{best=JSON.parse(localStorage.getItem('gunbaek_best')||'{}');rc=loadRec()}catch(e){}
- Object.assign(r,{look:{...LOOK,name:ACC.id},money:getMoney(),owned:owned(),rec:rc,best,gp:getGP(),gpv:1,t:Date.now()});KV.put(ACC.topic,r)},now?10:1500)}
+ Object.assign(r,{look:{...LOOK,name:ACC.id},money:isDev()?(+r.money||0):getMoney(),owned:owned(),rec:rc,best,gp:getGP(),gpv:1,t:Date.now()});KV.put(ACC.topic,r)},now?10:1500)}
 function accHist(h){if(!ACC.id||!ACC.rec)return;const r=ACC.rec;r.hist=(Array.isArray(r.hist)?r.hist:[]).concat([h]).slice(-30);setTimeout(()=>accSave(true),300)}
 /* 쪽지 */
 function mailRead(){try{return JSON.parse(localStorage.getItem('gunbaek_mr_'+ACC.id)||'{}')}catch(e){return{}}}
@@ -1556,7 +1558,7 @@ function renderMenu(){document.querySelectorAll('[data-mtab]').forEach(b=>b.clas
  const L=MENU.map((m,i)=>({m,i})).filter(o=>!!o.m.dr===!!menuTab),row=$('#mRow');
  row.innerHTML=L.map(({m,i})=>`<div class="mcard" data-mi="${i}"><canvas width="64" height="48"></canvas><b>${esc(m.n)}</b><span>${m.p}G</span>${m.cup==='coffee'?'<small>테이크아웃 OK</small>':''}</div>`).join('');
  row.scrollLeft=0;row.querySelectorAll('.mcard').forEach(c=>{foodIcon(c.querySelector('canvas'),MENU[+c.dataset.mi]);c.onclick=()=>{if(row.dataset.drag==='1')return;placeOrder(+c.dataset.mi)}});
- $('#mHint').textContent=`← 좌우로 밀어서 골라요 · ${L.length}가지 · 내 돈 ${getMoney().toLocaleString()}G`}
+ $('#mHint').textContent=`← 좌우로 밀어서 골라요 · ${L.length}가지 · 내 돈 ${moneyTxt()}G`}
 function placeOrder(i){const m=MENU[i];if(!m)return;if(getMoney()<m.p){popup('돈이 모자라요… 라운드 뛰고 오자','bad small',1600);return}
  closeMenu();addMoney(-m.p);P.food=-2;
  let wi=0,bd=1e9;for(let k=0;k<2;k++){const w=waitPos(k),d=Math.hypot(w.x-P.x,w.y-P.y);if(d<bd){bd=d;wi=k}}WB[wi]={t:st.time+2.5,m:`${m.n} 하나요~!`};
@@ -1853,7 +1855,7 @@ function render(){
 /* ===== HUD ===== */
 function hud(){
  const golf=HO&&!['scene','create','cut','done'].includes(st.mode);
- if(!golf){$('#hudL').innerHTML=st.mode==='scene'?`<b>${esc(LOOK.name)}</b> <span style="color:#80e0ff">[${gradeOf().n}]</span>${ACC.id?'':' (연습)'}${FLAGS.checked?` · 락커 ${FLAGS.locker}`:''}${ACC.id&&mailUnread()?` · <span style="color:#ffe040">📮${mailUnread()}</span>`:''}<br>${getMoney().toLocaleString()}G${whoHTML(6)}`:'';$('#hudR').innerHTML=st.mode==='scene'?({front:'클럽하우스 앞',lobby:'로비',locker:'남자 락커룸',lockerF:'여자 락커룸',rest:'레스토랑 엘도라도',bathM:'남탕',bathF:'여탕',wc:'화장실'})[scene]:'';return}
+ if(!golf){$('#hudL').innerHTML=st.mode==='scene'?`<b>${esc(LOOK.name)}</b> <span style="color:#80e0ff">[${gradeOf().n}]</span>${ACC.id?'':' (연습)'}${FLAGS.checked?` · 락커 ${FLAGS.locker}`:''}${ACC.id&&mailUnread()?` · <span style="color:#ffe040">📮${mailUnread()}</span>`:''}<br>${moneyTxt()}G${whoHTML(6)}`:'';$('#hudR').innerHTML=st.mode==='scene'?({front:'클럽하우스 앞',lobby:'로비',locker:'남자 락커룸',lockerF:'여자 락커룸',rest:'레스토랑 엘도라도',bathM:'남탕',bathF:'여탕',wc:'화장실'})[scene]:'';return}
  const c=CLUBS[st.club],d=dist(st.ball,HO.pin),lf=lieF(st.club,st.lie);
  $('#clubName').textContent=c.n;
  $('#clubDist').textContent=c.putt?`최대 ${puttMax()}m`:`${Math.round(clubTot(st.club,st.ball)*lf)}m${lf<1?` (라이 ${Math.round(lf*100)}%)`:''}`;
@@ -1917,7 +1919,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='2.5';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='2.6';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
