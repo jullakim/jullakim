@@ -187,7 +187,7 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
 <div id="create" class="overlay">
  <div class="panel">
   <div class="title">나이스샷!<br>건백이!</div>
-  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v2.2</b></div>
+  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v2.3</b></div>
   <canvas id="pv" class="pv" width="72" height="44"></canvas>
   <div class="seg" id="acTabs"><button class="btn on" data-ac="in">로그인</button><button class="btn" data-ac="up">새 캐릭터 등록</button></div>
   <div class="acUp"><div class="lbl">성별</div>
@@ -372,7 +372,9 @@ function genHole(seed,par,len,noRender){
  {const tees={};for(const[k,v]of Object.entries(TEES)){const sT=Math.max(0,HO.total*(1-v.f/TEES.black.f));tees[k]={...polyAt(sT),s:sT}}HO.tees=tees}
  if(!noRender)renderTerrain(r);
 }
+const COURSE_DATA={"남부CC":["443543544435443454",[381,348,182,500,342,154,464,373,304,399,141,479,338,312,160,367,543,378],[3,1,7,5,13,11,17,9,15,8,16,14,12,18,10,4,2,6]],"남서울CC":["443543445434454534",[368,433,171,487,378,215,377,379,471,379,176,332,357,441,308,509,208,378],[3,5,11,17,9,7,1,15,13,10,8,14,6,16,12,18,4,2]],"뉴서울CC":["453445434544354434",[352,508,161,326,363,520,392,182,310,514,325,290,150,440,377,349,188,377],[9,3,17,11,7,1,5,15,13,2,12,14,18,8,4,10,16,6]],"태릉CC":["455434344445354344",[367,521,510,382,163,355,170,342,359,334,381,556,191,546,410,152,370,374],[9,7,1,11,15,3,17,13,5,14,8,4,16,2,6,18,10,12]],"잭니클라우스GC 코리아":["445434534444345435",[352,376,526,327,138,423,529,166,382,368,334,375,150,308,530,415,150,488],[11,9,5,13,17,1,3,15,7,10,12,8,16,14,2,4,18,6]],"베어즈베스트 청라":["443535444453445344",[395,282,150,471,160,522,363,387,349,372,453,173,361,314,501,148,407,353],[9,7,17,3,15,1,13,11,5,18,4,14,12,2,10,6,8,16]],"클럽72(구 스카이72)":["443454534443544435",[356,326,158,297,501,333,466,175,356,390,345,204,496,397,279,437,128,537],[5,11,17,13,1,9,3,15,7,10,12,16,8,6,14,2,18,4]],"드림파크CC":["444534435445344534",[355,360,320,520,210,340,350,195,495,375,385,510,195,360,340,574,175,370],[7,5,13,1,15,11,9,17,3,8,6,4,16,12,14,2,18,10]],"오렌지듄스 영종":["435443445445344434",[350,137,443,303,329,167,289,334,454,296,315,485,155,375,347,311,165,366],[5,17,3,11,9,15,13,7,1,14,10,2,18,4,8,12,16,6]],"우정힐스CC":["444354354454344345",[326,327,359,130,441,277,158,459,358,363,416,272,137,342,285,160,375,465],[15,3,1,17,7,9,13,5,11,10,2,6,18,12,16,14,4,8]],"남촌CC":["544354434443435454",[485,375,394,183,455,352,360,185,329,375,332,189,326,146,494,347,444,369],[11,1,3,17,7,5,9,13,15,16,8,10,12,18,6,4,14,2]],"이스트밸리CC":["454345344453445434",[356,452,378,159,355,529,126,292,379,369,489,155,345,387,475,360,164,326],[15,5,1,13,7,9,17,11,3,8,4,18,2,6,14,12,16,10]],"해슬리 나인브릿지":["435453444454434534",[361,168,509,361,509,168,361,361,361,361,509,361,361,168,361,509,168,361],[18,12,14,16,10,8,6,2,4,11,15,7,17,13,9,5,3,1]],"오크밸리CC":["434443545443454345",[400,115,311,397,325,140,490,369,474,377,396,137,288,492,358,174,366,440],[5,17,15,9,11,13,7,1,3,8,6,18,16,14,12,10,2,4]],"레이크사이드CC":["543443454453445434",[525,388,144,379,393,139,374,520,325,410,561,155,375,434,545,370,182,324],[8,11,16,2,15,13,14,6,18,5,1,7,9,4,10,12,3,17]],"휘닉스 평창":["454434534443453454",[336,475,292,393,157,316,435,140,402,337,312,158,314,395,161,365,465,336],[12,6,14,2,4,8,18,16,10,7,1,13,11,15,17,5,3,9]],"알펜시아700":["445344534445434435",[337,290,503,124,344,462,467,142,344,384,338,456,330,212,382,342,137,462],[5,17,7,15,11,1,9,13,3,8,6,4,16,10,2,14,18,12]],"소노펠리체CC":["434445435453443445",[327,171,315,336,305,449,393,156,477,276,480,170,415,350,166,415,372,490],[8,4,10,12,18,14,6,16,2,13,7,17,1,3,15,5,11,9]],"제이드팰리스GC":["445343445544534344",[300,419,481,171,389,159,335,367,518,507,387,310,468,140,357,183,378,348],[15,1,17,11,3,5,13,7,9,8,4,16,14,18,6,10,2,12]],"세종에머슨CC":["453443445534434445",[394,531,191,312,385,144,327,394,455,473,154,381,366,187,327,354,388,482],[15,11,3,9,7,17,1,13,5,4,6,14,16,2,12,8,10,18]],"실크리버CC":["443545344544443435",[370,371,192,475,366,537,138,413,376,463,346,404,363,353,194,416,167,489],[14,6,11,8,7,5,18,2,12,16,10,3,4,9,13,1,15,17]],"레인보우힐스CC":["543443544434453445",[491,362,193,321,382,138,541,280,418,365,110,286,386,441,127,301,383,501],[11,15,9,7,1,3,17,13,5,6,2,18,12,14,16,10,4,8]],"사우스케이프 오너스클럽":["444353445454434345",[380,310,371,136,514,186,303,378,475,405,533,394,317,129,384,179,389,518],[15,7,13,17,3,11,9,5,1,6,14,8,18,16,2,12,10,4]],"가야CC":["544344534435443445",[496,369,364,157,370,323,497,169,350,379,152,491,336,326,171,347,355,496],[11,13,5,7,1,9,3,17,15,6,18,12,8,14,10,4,2,16]],"보라CC":["435445344454345344",[360,178,481,327,369,512,167,435,327,400,567,358,204,377,502,161,325,363],[13,9,11,3,7,17,5,1,15,12,6,16,2,8,18,14,4,10]],"블루원 디아너스":["454353534453445434",[341,538,306,140,498,133,563,147,406,344,503,182,332,389,486,307,143,367],[9,5,17,15,7,13,3,11,1,6,10,8,14,2,12,18,16,4]],"파인비치 골프링크스":["453445434445343454",[339,502,174,368,363,519,364,171,344,323,360,497,142,347,189,387,480,355],[17,7,11,1,3,9,5,13,15,18,8,4,14,6,12,2,10,16]],"승주CC":["454354344445434435",[375,526,388,156,508,347,187,378,315,337,327,479,335,177,312,366,188,480],[11,5,3,13,7,9,17,1,15,4,8,2,18,12,16,6,10,14]],"파인힐스CC":["453445344453454434",[375,480,129,360,278,466,149,296,326,349,491,186,294,532,335,320,130,331],[7,13,11,5,15,3,17,1,9,12,10,4,18,2,6,16,14,8]],"군산CC":["454434435444535434",[353,478,364,351,146,401,285,205,490,351,345,376,480,145,476,315,195,397],[1,15,13,7,3,9,17,11,5,14,12,6,8,16,10,18,4,2]],"나인브릿지":["435444345445344435",[363,153,493,356,346,409,150,306,476,399,378,531,176,312,364,351,144,504],[11,13,3,1,9,5,15,17,7,4,2,6,14,16,8,10,18,12]],"핀크스GC":["544434534434534445",[441,326,354,328,166,295,472,149,329,336,151,310,475,150,346,401,363,447],[17,15,11,7,5,1,3,13,9,16,14,18,6,2,8,12,4,10]],"블랙스톤 제주":["544344354444354345",[468,363,397,168,379,328,155,497,384,356,393,382,191,510,361,162,355,523],[15,1,7,9,13,17,11,5,3,18,6,12,10,4,16,14,2,8]],"해비치CC 제주":["435453444435453444",[368,183,585,399,515,161,352,404,371,368,183,585,399,515,161,352,404,371],[11,15,1,7,3,17,13,5,9,12,16,2,8,4,18,14,6,10]],"롯데스카이힐 제주":["444534435444435435",[394,326,336,499,126,377,288,163,441,386,267,350,358,159,501,364,172,510],[5,9,3,7,15,1,17,13,11,2,18,14,6,10,4,16,12,8]],"서울CC":["443445435545434434",[368,387,172,407,380,468,298,160,471,483,337,558,316,137,397,318,143,311],[9,1,13,3,11,7,17,15,5,16,2,6,14,10,4,8,12,18]],"한양CC":["444353544354435444",[375,377,406,186,539,156,624,364,372,173,504,340,383,187,487,362,367,438],[7,9,1,13,5,15,3,17,11,18,2,16,6,14,12,4,10,8]]};
 function courseHoles(name){
+ if(COURSE_DATA[name]){const[P,L,H]=COURSE_DATA[name];return[...P].map((c,i)=>({no:i+1,par:+c,len:L[i],hcp:H[i]}))}
  const r=mulberry32(hashStr(name)^0x9e3779b9),shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const nine=()=>{const a=shuf([4,4,4,4,4,3,3,5,5]);if(a[0]!==4){const i=a.indexOf(4);[a[0],a[i]]=[a[i],a[0]]}return a};
  const pars=[...nine(),...nine()],ho=shuf([1,3,5,7,9,11,13,15,17]),he=shuf([2,4,6,8,10,12,14,16,18]);
@@ -474,7 +476,7 @@ const STAFF={gender:'M',skin:'#f0b890',hairM:'#2a1a12',hairF:'#2a1a12',shirt:'#1
 const FRONTDESK={...STAFF,gender:'F',shirt:'#f4f4f4',pants:'#1e3a6a',bottom:'skirt',capType:'none',hairF:'#3a2018'};
 const VISITOR={gender:'M',skin:'#e8a878',hairM:'#5a3a20',hairF:'#5a3a20',shirt:'#f0c020',sleeve:'short',bottom:'shorts',pants:'#2a2a3a',capType:'visor',cap:'#f8f8f8',glove:'#fafafa',shoes:'#f4f4f4'};
 const HAIR_M=[['short','기본'],['two','투블럭'],['perm','파마'],['long','장발'],['buzz','짧게 민 머리']],HAIR_F=[['long','긴 생머리'],['wave','웨이브'],['pony','포니테일'],['bob','단발'],['bun','똥머리']];
-const EYES=[['basic','기본'],['big','큰 눈'],['smile','웃는 눈'],['sharp','날카로운 눈']];
+const EYES=[['basic','기본 눈'],['smile','웃는 눈'],['cry','우는 눈'],['sharp','날카로운 눈'],['surprise','놀란 눈'],['big','큰 눈']];
 const HAIRCOL=['#1a1014','#2a1a12','#5a3418','#8a4a20','#b07030','#d8b060','#8a2a2a','#5a5a68'];
 const OUTFIT_M=[['casual','캐주얼'],['suit','정장'],['track','츄리닝']],OUTFIT_F=[['casual','캐주얼'],['suit','정장'],['track','츄리닝'],['mini','미니스커트'],['dress','원피스']];
 const OUTFITS={M:{casual:{shirt:'#6a7a90',sleeve:'long',bottom:'pants',pants:'#34508a',shoes:'#3a3a44'},suit:{shirt:'#2a2e3a',sleeve:'long',bottom:'pants',pants:'#2a2e3a',shoes:'#141418',suit:1},track:{shirt:'#2048a0',sleeve:'long',bottom:'pants',pants:'#2048a0',shoes:'#f4f4f4',track:1}},
@@ -543,6 +545,8 @@ function drawGolfer(g,fx,fy,pose,t,flip,L,bag,back){
   else if(hs==='perm'){R(5,0+y0,14,5,HA);for(let k=0;k<6;k++)R(6+k*2,1+(k%2)+y0,1,1,shade(HA,1.45))}
   else{R(6,1+y0,12,4,HA);if(hs==='bun')RO(9,-3+y0,6,4,HA);if(!fem&&hs!=='long'){R(7,0+y0,2,1,HA);R(11,0+y0,2,1,HA);R(15,0+y0,2,1,HA)}else R(6,4+y0,4,1,HA)}
   if(EY==='smile'){R(8,7+y0,3,1,OUT);R(13,7+y0,3,1,OUT);R(7,8+y0,1,1,OUT);R(11,8+y0,1,1,OUT);R(12,8+y0,1,1,OUT);R(16,8+y0,1,1,OUT)}
+  else if(EY==='cry'){R(8,7+y0,3,1,OUT);R(13,7+y0,3,1,OUT);R(8,6+y0,1,1,OUT);R(15,6+y0,1,1,OUT);R(9,8+y0,1,3,'#7ac8f8');R(14,8+y0,1,3,'#7ac8f8');R(7,5+y0,2,1,OUT);R(15,5+y0,2,1,OUT)}
+  else if(EY==='surprise'){R(8,5+y0,3,4,OUT);R(13,5+y0,3,4,OUT);R(8,6+y0,3,2,'#fff');R(13,6+y0,3,2,'#fff');R(9,6+y0,1,2,OUT);R(14,6+y0,1,2,OUT);R(8,3+y0,3,1,OUT);R(13,3+y0,3,1,OUT)}
   else if(EY==='sharp'){R(8,6+y0,4,1,OUT);R(12,6+y0,4,1,OUT);R(8,7+y0,3,1,'#fff');R(10,7+y0,1,1,OUT);R(13,7+y0,3,1,'#fff');R(13,7+y0,1,1,OUT);R(7,5+y0,2,1,OUT);R(15,5+y0,2,1,OUT)}
   else if(EY==='big'){R(7,5+y0,4,1,OUT);R(13,5+y0,4,1,OUT);R(6,5+y0,1,1,OUT);R(17,5+y0,1,1,OUT);R(8,6+y0,3,3,'#3a2030');R(13,6+y0,3,3,'#3a2030');R(8,6+y0,1,1,'#fff');R(13,6+y0,1,1,'#fff');R(10,8+y0,1,1,'#a070c0');R(15,8+y0,1,1,'#a070c0');R(7,9+y0,2,1,'#f8a0b0');R(15,9+y0,2,1,'#f8a0b0')}else{
   R(8,6+y0,3,1,OUT);R(13,6+y0,3,1,OUT);if(!fem){R(8,5+y0,1,1,OUT);R(15,5+y0,1,1,OUT)}
@@ -550,7 +554,9 @@ function drawGolfer(g,fx,fy,pose,t,flip,L,bag,back){
   if(fem&&EY==='basic'){R(7,7+y0,1,1,OUT);R(16,7+y0,1,1,OUT);R(7,9+y0,2,1,'#f08070');R(15,9+y0,2,1,'#f08070')}
   if(pose==='cheer'){R(10,10+y0,4,2,OUT);R(11,10+y0,2,1,'#fff')}
   else if(pose==='sad'){R(10,11+y0,1,1,OUT);R(11,10+y0,2,1,OUT);R(13,11+y0,1,1,OUT);g.fillStyle='rgba(60,90,230,.5)';g.fillRect(ox+(flip?6:6),oy+5+y0,12,4);R(18,6+y0,1,2,'#a8e0ff')}
+  else if(EY==='surprise'){R(11,10+y0,2,2,OUT)}else if(EY==='cry'){R(10,11+y0,1,1,OUT);R(11,10+y0,2,1,OUT);R(13,11+y0,1,1,OUT)}
   else R(11,10+y0,2,1,EY==='big'?'#e04868':EY==='smile'?'#c84040':'#a83828');
+  if(L.shades&&!back){R(7,6+y0,4,3,'#101018');R(13,6+y0,4,3,'#101018');R(11,6+y0,2,1,'#101018');R(8,6+y0,1,1,'#6a7090')}
  }
  if(!behind)club();
 }
@@ -952,7 +958,7 @@ const NET={room:null,grp:null,code:null,peers:[],gpeers:[],host:false,lastP:'',l
 const HEX=/^#[0-9a-fA-F]{6}$/,ONE=(v,l,d)=>l.includes(v)?v:d,HC=(v,d)=>typeof v==='string'&&HEX.test(v)?v:d;
 function compactLook(L){return{g:L.gender,sk:L.skin,hm:L.hairM,hf:L.hairF,sh:L.shirt,sl:L.sleeve,bt:L.bottom,pa:L.pants,ct:L.capType,cp:L.cap,gl:L.glove||'',so:L.shoes,bg:L.bagC||'',ba:L.ball||'',hs:L.hs||'',ey:L.eye||'',su:L.suit?1:0,tr:L.track?1:0}}
 function cleanLook(o){o=o&&typeof o==='object'?o:{};return{gender:ONE(o.g,['M','F'],'M'),skin:HC(o.sk,'#f8c098'),hairM:HC(o.hm,'#2a1a12'),hairF:HC(o.hf,'#6a3418'),shirt:HC(o.sh,'#f0c020'),sleeve:ONE(o.sl,['short','long'],'short'),
- bottom:ONE(o.bt,['pants','shorts','skirt','culotte','mini','dress'],'pants'),pants:HC(o.pa,'#2a2a3a'),capType:ONE(o.ct,['cap','visor','none'],'cap'),cap:HC(o.cp,'#f8f8f8'),glove:HC(o.gl,null),shoes:HC(o.so,'#f4f4f4'),bagC:HC(o.bg,undefined),ball:HC(o.ba,'#ffffff'),hs:ONE(o.hs,['short','two','perm','long','buzz','wave','pony','bob','bun'],undefined),eye:ONE(o.ey,['basic','big','smile','sharp'],undefined),suit:o.su===1?1:0,track:o.tr===1?1:0}}
+ bottom:ONE(o.bt,['pants','shorts','skirt','culotte','mini','dress'],'pants'),pants:HC(o.pa,'#2a2a3a'),capType:ONE(o.ct,['cap','visor','none'],'cap'),cap:HC(o.cp,'#f8f8f8'),glove:HC(o.gl,null),shoes:HC(o.so,'#f4f4f4'),bagC:HC(o.bg,undefined),ball:HC(o.ba,'#ffffff'),hs:ONE(o.hs,['short','two','perm','long','buzz','wave','pony','bob','bun'],undefined),eye:ONE(o.ey,['basic','big','smile','sharp','cry','surprise'],undefined),suit:o.su===1?1:0,track:o.tr===1?1:0}}
 const cleanName=v=>String(v||'골퍼').replace(/[^가-힣a-zA-Z0-9]/g,'').slice(0,10)||'골퍼';
 const NETCOL=['#40c0ff','#ff80c0','#ffb040'];
 /* 공개 중계 서버(MQTT) — 웹사이트 버전에서 로그인 없이 링크만으로 만나기 */
@@ -1204,12 +1210,82 @@ function drawWC(t){const S=SCN.wc;
 let lkDone=null;
 function openLooks(first,cb){lkDone=cb||null;LOOK.hs=LOOK.hs||(LOOK.gender==='F'?'long':'short');LOOK.eye=LOOK.eye||'basic';LOOK.cs=LOOK.cs||'casual';$('#looks').classList.remove('hidden');if(st.mode==='scene')setControls('none');lkRender(first)}
 function lkRender(first){const F=LOOK.gender==='F',HK=F?'hairF':'hairM';
- const seg=(lab,key,opts)=>`<div class="lbl">${lab}</div><div class="seg" style="flex-wrap:wrap">${opts.map(([k,n])=>`<button class="btn ${LOOK[key]===k?'on':''}" data-lk="${key}" data-v="${k}" style="flex:1 0 30%">${n}</button>`).join('')}</div>`;
+ const seg=(lab,key,opts)=>`<div class="lbl">${lab}</div><div class="seg" style="flex-wrap:wrap">${opts.map(([k,n])=>`<button class="btn ${LOOK[key]===k?'on':''}" data-lk="${key}" data-v="${k}" style="flex:1 0 ${opts.length===4?'45%':opts.length===2?'45%':'30%'}">${n}</button>`).join('')}</div>`;
  const sw=(lab,key,list)=>`<div class="lbl">${lab}</div><div class="sw">${list.map(c=>`<span data-lk="${key}" data-v="${c}" class="${LOOK[key]===c?'on':''}" style="background:${c}"></span>`).join('')}</div>`;
  $('#lkBody').innerHTML=(first?seg('성별','gender',[['M','남'],['F','여']]):'')+seg('얼굴 (눈)','eye',EYES)+seg('헤어스타일','hs',F?HAIR_F:HAIR_M)+sw('헤어 컬러',HK,HAIRCOL)+sw('피부색','skin',['#fadcc4','#f8c098','#e8a878','#c88858','#9a6440'])+seg('평상복','cs',F?OUTFIT_F:OUTFIT_M);
  document.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{const k=b.dataset.lk;LOOK[k]=b.dataset.v;if(k==='gender'){LOOK.hs=LOOK.gender==='F'?'long':'short';LOOK.cs='casual'}if(k==='hs'&&LOOK.gender==='F')LOOK.long=0;SFX.tick();lkRender(first)});
  for(const[id,L]of[['lkPrev',casualOf(LOOK)],['lkPrev2',{...LOOK}]]){const cv=$('#'+id),g=cv.getContext('2d');g.clearRect(0,0,40,40);drawGolfer(g,20,37,'walk',-1,false,L,false,false)}}
 $('#lkOK').onclick=()=>{$('#looks').classList.add('hidden');saveLook();popup('캐릭터 저장 완료!','good small',1400);if(st.mode==='scene'&&!lkDone)setControls('walk');const f=lkDone;lkDone=null;if(f)f()};
+
+/* ===== 로비 골퍼 NPC (남2·여2) + 선택형 대화 ===== */
+const LNPC=[
+ {nm:'이준',g:'M',L:{gender:'M',skin:'#f0c4a0',hairM:'#1a1014',hairF:'#1a1014',hs:'two',eye:'sharp',shirt:'#1a1a24',sleeve:'short',bottom:'pants',pants:'#e8e4dc',capType:'none',cap:'#000',glove:'#fafafa',shoes:'#f4f4f4',shades:1},route:[[80,186],[200,196],[330,192],[420,180],[330,170],[180,172]],off:0},
+ {nm:'태오',g:'M',L:{gender:'M',skin:'#e8b890',hairM:'#3a2418',hairF:'#3a2418',hs:'perm',eye:'smile',shirt:'#f4f4f4',sleeve:'short',bottom:'pants',pants:'#2a3450',capType:'visor',cap:'#2a3450',glove:'#fafafa',shoes:'#202028'},route:[[650,184],[560,196],[470,190],[560,174],[660,170]],off:.4},
+ {nm:'서아',g:'F',L:{gender:'F',skin:'#fadcc4',hairM:'#1a1014',hairF:'#1a1014',hs:'long',eye:'big',shirt:'#f8f8f8',sleeve:'short',bottom:'mini',pants:'#e04870',capType:'visor',cap:'#f8f8f8',glove:'#fafafa',shoes:'#f4f4f4'},route:[[240,178],[300,198],[400,196],[480,182],[380,172]],off:.2},
+ {nm:'하린',g:'F',L:{gender:'F',skin:'#f8d6bc',hairM:'#8a4a20',hairF:'#8a4a20',hs:'wave',eye:'big',shirt:'#202030',sleeve:'short',bottom:'mini',pants:'#f4f4f4',capType:'none',cap:'#000',glove:'#fafafa',shoes:'#f4f4f4'},route:[[520,176],[600,194],[680,186],[610,172],[540,186]],off:.65}];
+const NSPD=22;let NPCT=null,NHOLD=-1;
+function npcTL(n){n.tl=n.tl||(()=>{let t=0;const seg=[];for(let i=0;i<n.route.length;i++){const a=n.route[i],b=n.route[(i+1)%n.route.length],d=Math.hypot(b[0]-a[0],b[1]-a[1]);seg.push({a,b,t0:t,pz:2+((i*7)%4),mv:d/NSPD});t+=seg[i].pz+d/NSPD}return{seg,P:t}})();return n.tl}
+function npcPos(k){const n=LNPC[k];if(NHOLD===k&&n.hold)return n.hold;const T=npcTL(n),tt=((Date.now()/1000+n.off*T.P)%T.P+T.P)%T.P;
+ for(const g of T.seg){if(tt<g.t0+g.pz+g.mv){const u=tt-g.t0;if(u<g.pz)return{x:g.a[0],y:g.a[1],mv:0,dir:g.b[0]<g.a[0]?-1:1,up:0};const f=(u-g.pz)/g.mv,dx=g.b[0]-g.a[0],dy=g.b[1]-g.a[1];return{x:g.a[0]+dx*f,y:g.a[1]+dy*f,mv:1,dir:dx<0?-1:1,up:dy<-Math.abs(dx)?1:0}}}return{x:n.route[0][0],y:n.route[0][1],mv:0,dir:1,up:0}}
+function npcAff(nm,d){let o={};try{o=JSON.parse(localStorage.getItem('gunbaek_aff')||'{}')}catch(e){}const k=(LOOK.name||'')+':'+nm;if(d){o[k]=clamp((o[k]||0)+d,0,10);try{localStorage.setItem('gunbaek_aff',JSON.stringify(o))}catch(e){}}return o[k]||0}
+/* 대화 트리: 같은 성별 = 골프 이야기, 다른 성별 = 호감형 대화 */
+const GOLF_TALK={
+ s:[["오늘 어디서 라운딩하세요?",[['남부CC 가려고요','course'],['아직 못 정했어요','reco'],['드라이버가 말썽이라 고민이에요','drv']]],
+    ["어제 스코어 어떻게 나오셨어요?",[['90 깼어요!','break90'],['양파만 세 번…','bad'],['퍼팅이 다 망쳤어요','putt']]],
+    ["요즘 연습 어떻게 하세요?",[['스크린 열심히 다녀요','screen'],['어프로치만 파고 있어요','appr'],['연습은… 안 해요','lazy']]]],
+ course:["거기 그린 빠르기로 유명하잖아요. 오르막 퍼팅 남기는 게 핵심이에요.",[['꿀팁 감사해요','end'],['파3는 어때요?','par3'],['드라이버는 몇 번 티 써요?','tee']]],
+ reco:["처음이면 레이크사이드나 파인힐스처럼 넓은 데가 마음 편해요.",[['제주도 가보고 싶어요','jeju'],['어려운 데 도전할래요','hard'],['고마워요','end']]],
+ drv:["슬라이스 나세요? 그립을 살짝 스트롱하게 잡아보세요. 힘은 70%만!",[['훅이 나요','hook'],['비거리가 안 나요','dist'],['해볼게요!','end']]],
+ hook:["훅이면 오른손을 살짝 덜 덮어보세요. 피니시 끝까지 하는 것도 중요하고요.",[['오 그렇구나','end'],['아이언도 훅 나요','iron']]],
+ dist:["거리는 정타가 먼저예요. 게이지 끝까지 욕심내면 헛스윙에 생크까지… 저도 당해봤어요.",[['ㅋㅋ 저도요','laugh'],['그럼 몇 %로 쳐요?','pct']]],
+ pct:["저는 90% 근처에서 끊어요. 그게 제일 안정적이더라고요.",[['따라 해볼게요','end'],['퍼팅도 알려주세요','putt']]],
+ iron:["아이언은 공 위치를 반 개만 왼쪽으로 옮겨보세요.",[['감사해요!','end']]],
+ laugh:["골프는 다 그렇게 늘어요. 다음에 같이 한 카트 타요!",[['좋아요!','end']]],
+ break90:["와 축하해요! 이제 80대 진입이네요. 비결이 뭐였어요?",[['욕심 버리기','calm'],['퍼팅 연습','putt'],['운이요 ㅎㅎ','laugh']]],
+ calm:["맞아요. 파5에서 투온 욕심만 버려도 3타는 줄어요.",[['명언이네요','end']]],
+ bad:["ㅠㅠ 해저드 때문이죠? 특설티 적극 활용하세요. 그게 정신 건강에 좋아요.",[['다음엔 그럴게요','end'],['OB도 많았어요','ob']]],
+ ob:["OB 나면 티샷을 유틸로 바꿔보세요. 거리는 줄어도 스코어는 줄어요.",[['오 현실적인 조언','end']]],
+ putt:["퍼팅은 캐디 라인을 믿되, 경사 화살표 흐름을 꼭 보세요. 그린마다 빠르기가 달라요.",[['별 개수 말하는 거죠?','star'],['짧은 건 어떻게 해요?','short']]],
+ star:["네, 별 4개 넘으면 무조건 짧게! 지나가면 3퍼트예요.",[['꿀팁이다','end']]],
+ short:["1.5m 안은 컨시드잖아요. 그 안에만 붙이자는 마음으로 치세요.",[['마음이 편해지네요','end']]],
+ par3:["파3는 그린 가운데만 보세요. 핀 노리다 벙커 빠져요.",[['명심할게요','end']]],
+ tee:["남자는 화이트, 여자는 레드가 기본인데 자신 있으면 블루도 도전해보세요.",[['다음엔 블루로!','end']]],
+ jeju:["제주는 한라산 브레이크 조심하세요. 퍼팅이 산 반대쪽으로 흘러요.",[['신기하다','end']]],
+ hard:["그럼 잭니클라우스나 우정힐스! 각오는 하셔야 돼요 ㅎㅎ",[['도전!','end']]],
+ screen:["스크린이랑 필드는 그린이 달라요. 여기 그린 언듈레이션 장난 아니에요.",[['체감했어요','end'],['퍼팅 팁 있어요?','putt']]],
+ appr:["어프로치가 제일 스코어에 직결되죠. 에이프런에선 샌드랑 퍼터만 되는 거 아시죠?",[['네 알아요','end'],['샌드는 어떻게 쳐요?','sand']]],
+ sand:["힘을 빼고 짧게! 그린 근처에선 30% 이하로도 충분해요.",[['감사합니다','end']]],
+ lazy:["ㅋㅋ 그래도 라운딩이 최고의 연습이죠. 오늘 화이팅!",[['화이팅!','end']]],
+ end:["즐거운 라운드 되세요!",[]]};
+const LOVE_TALK={
+ sM:[["어머, 아까 연습 그린에서 봤어요! 퍼팅 자세 멋지던데요?",[['고마워요 😊','thx'],['혹시 같이 한 카트 타실래요?','invite'],['엘도라도에서 커피 한잔 어때요?','coffee'],['수줍게 웃으며 인사한다','shy']]],
+     ["오늘 골프웨어 센스 있으시네요. 어디서 사셨어요?",[['로비 소품샵이요','shop'],['그쪽이 더 잘 어울려요','compl'],['비밀이에요 ㅎㅎ','secret']]]],
+ sF:[["안녕하세요! 오늘 골프웨어 정말 잘 어울리시네요.",[['감사해요 😊','thx'],['같이 라운딩 하실래요?','invite'],['엘도라도에서 커피 어때요?','coffee'],['살짝 미소만 짓는다','shy']]],
+     ["혹시 아까 1번 홀에서 버디 하신 분 아니세요? 소문 났어요.",[['에이 운이었어요','humble'],['맞아요 ㅎㅎ','proud'],['다음엔 같이 쳐요','invite']]]],
+ thx:["진심이에요. 다음에 스윙 좀 봐주실래요?",[['물론이죠!','teach',1],['저도 백돌이예요 ㅋㅋ','same']]],
+ teach:["와 신난다! 그럼 연락드릴게요. 쪽지 보내도 되죠?",[['언제든지요','end2',1],['기다릴게요','end2',1]]],
+ same:["ㅋㅋ 우리 백돌이 탈출 동지네요! 같이 연습해요.",[['좋아요 동지!','end2',1]]],
+ invite:["좋아요! 스타트하우스에서 매칭 잡으면 같은 카트일지도 몰라요 😆",[['그럼 먼저 가 있을게요','end2',1],['핸디 몇이세요?','hcp']]],
+ hcp:["저 아직 100타 근처예요… 그래도 괜찮아요?",[['저도 비슷해요!','same'],['제가 리드할게요','lead',1]]],
+ lead:["와 든든하다. 오늘 라운딩 기대돼요!",[['저도요 😊','end2',1]]],
+ coffee:["엘도라도 아메리카노 맛있죠! 테이크아웃해서 같이 걸어요.",[['제가 살게요','treat',2],['다음에 꼭 가요','end2',1]]],
+ treat:["어머 감동… 그럼 다음 라운딩 끝나고 제가 해장국 살게요!",[['약속이에요','end2',1]]],
+ shy:["(같이 웃는다) 수줍음 많으시구나. 그런 게 더 좋아요.",[['…고마워요','end2',1],['용기 내서 이름 물어본다','name',1]]],
+ name:["저요? 이름표 보셨잖아요 ㅎㅎ 그쪽 이름 기억해둘게요.",[['영광이에요','end2',1]]],
+ shop:["오 저도 가봐야겠다. 같이 골라주실래요?",[['좋아요','end2',1],['핑크 추천해요','pink']]],
+ pink:["핑크 좋아하는 거 어떻게 아셨어요? 센스 최고!",[['느낌이요 ㅎㅎ','end2',1]]],
+ compl:["어머… 칭찬 받으니까 오늘 버디 할 것 같아요!",[['꼭 하세요!','end2',1]]],
+ secret:["치사해요~ 다음에 꼭 알려줘요!",[['알겠어요 ㅎㅎ','end2']]],
+ humble:["겸손하시기까지! 다음엔 저도 보여주세요.",[['같이 쳐요','invite']]],
+ proud:["역시! 오늘도 기대할게요 😊",[['응원해주세요','end2',1]]],
+ end2:["오늘 라운딩 즐겁게 하세요. 이따 엘도라도에서 봐요! 👋",[]]};
+function npcSay(k,node,tree){const n=LNPC[k],aff=npcAff(n.nm),hearts='♥'.repeat(Math.min(5,Math.ceil(aff/2)))||'♡';
+ const [txt,opts]=node;const btns=opts.map(([lab,nx,a])=>({t:lab,fn:()=>{if(a){npcAff(n.nm,a);SFX.coin&&SFX.coin()}const nn=tree[nx];if(nn&&nn[1].length)npcSay(k,nn,tree);else{talk(n.nm,(nn||tree.end||tree.end2)[0],[{t:'안녕!',fn:()=>{NHOLD=-1}}])}}}));
+ talk(tree===LOVE_TALK?`${n.nm} ${hearts}`:n.nm,txt,btns.concat([{t:'나중에 얘기해요',fn:()=>{NHOLD=-1}}]))}
+function npcTalk(k){const n=LNPC[k],p=npcPos(k);n.hold={...p,mv:0,dir:P.x<p.x?-1:1};NHOLD=k;const same=n.g===LOOK.gender;
+ const tree=same?GOLF_TALK:LOVE_TALK,starts=same?GOLF_TALK.s:(LOOK.gender==='M'?LOVE_TALK.sM:LOVE_TALK.sF);npcSay(k,starts[Math.floor(Math.random()*starts.length)],tree)}
+function lobbyNpcHot(){return LNPC.map((n,k)=>{const p=npcPos(k);return{x:p.x,y:p.y,label:`${n.nm}와 대화`,fn:()=>npcTalk(k)}})}
+function lobbyNpcEnts(ents){if(NHOLD>=0&&!dlgOpen)NHOLD=-1;LNPC.forEach((n,k)=>{const p=npcPos(k);ents.push({y:p.y,d:()=>{person(p.x,p.y,n.L,{pose:'walk',t:p.mv?Math.floor(st.time*7)%2:-1,flip:p.dir<0,back:!!p.up});txt(n.nm,p.x,p.y-40,n.g==='F'?'#ffa0c8':'#a0d0ff',8)}})})}
 /* ===== 이어하기 · 중간 합류 ===== */
 function memCards(){const o={};o[LOOK.name]=st.card.map(r=>r.s);(st.group||[]).forEach(a=>{if(a.kind==='net'&&a.card&&a.card.length)o[a.name0]=a.card.map(r=>r.s)});return o}
 function netMembers(ps){
@@ -1294,7 +1370,7 @@ function hotspots(){
   {x:352,y:178,label:'대화',fn:()=>talk('주차 직원','어서 오세요! 캐디백은 저희가 카트에 실어 둘게요.\n보스턴백은 직접 챙겨서 프런트로 가시면 됩니다~')},
   {x:198,y:184,label:'구경',fn:()=>say('동전 던지면 버디한다던데…')},
   {x:62,y:186,label:'집에 가기',fn:goHomeCar}];
- if(scene==='lobby')return[
+ const LOBBY_HOT=()=>[
   {x:115,y:150,label:'체크인',fn:checkin},
   {x:184,y:146,label:'미션',fn:showMissions},
   {x:240,y:150,label:'소품샵',fn:openShop},
@@ -1303,10 +1379,10 @@ function hotspots(){
   {x:455,y:150,label:'화장실',fn:()=>goScene('wc',{x:34,y:186})},
   {x:530,y:150,label:'엘도라도',fn:()=>goScene('rest',{x:34,y:192})},
   {x:615,y:150,label:'스타트',fn:()=>FLAGS.changed?openStart():say('골프웨어로 갈아입고 와야지!')},
-  {x:300,y:190,label:'대화',fn:()=>talk('방문객',TIPS[Math.floor(Math.random()*TIPS.length)])},
   {x:22,y:196,label:'정문',fn:()=>goScene('front',{x:285,y:170})},
   {x:30,y:146,label:'기록',fn:showRecords}];
  if(scene==='wc')return wcHot();
+ if(scene==='lobby')return LOBBY_HOT().concat(lobbyNpcHot());
  if(scene==='rest')return restHot();
  if(scene==='bathM'||scene==='bathF')return bathHot();
  const i=FLAGS.locker%8,fem=scene==='lockerF';
@@ -1572,7 +1648,7 @@ function renderScene(){
  if(scene==='lobby'){
   ents.push({y:128,d:()=>person(115,128,FRONTDESK,{})});
   ents.push({y:136,d:()=>{rr(60,104,110,32,'#5a3020');rr(58,100,114,6,'#e8d8b8');rr(64,112,102,2,'#7a4830');rr(108,96,8,4,'#f8f8f8')}});
-  ents.push({y:190,d:()=>person(300,190,VISITOR,{flip:true,t:Math.floor(t*1.5)%2?-1:-1})});
+  lobbyNpcEnts(ents);if(false)ents.push({y:190,d:()=>person(300,190,VISITOR,{flip:true,t:Math.floor(t*1.5)%2?-1:-1})});
  }
  if(scene==='rest')restEnts(ents);
  if(P.visible&&!(scene==='rest'&&P.seat))ents.push({y:P.y,d:()=>{
@@ -1631,7 +1707,7 @@ function stCourse(){
 function stTee(){
  $('#stBody').innerHTML=`<div class="title" style="font-size:22px">${esc(dn(pick.c))}</div><div class="sub">3. 티를 고르세요 (거리 차이)</div>
  <div class="seg">${Object.entries(TEES).map(([k,v])=>`<button class="btn ${pick.tee===k?'on':''}" data-t="${k}"><span style="display:inline-block;width:10px;height:10px;background:${v.c};border:2px solid #000;margin-right:4px"></span>${v.n}</button>`).join('')}</div>
- <div class="sub" style="margin-top:12px">홀 레이아웃은 게임용으로 새로 그린 코스예요. 같은 골프장은 언제나 같은 18홀이 나와요.</div>
+ <div class="sub" style="margin-top:12px">${COURSE_DATA[pick.c]?"홀별 파·거리·핸디캡은 공개 스코어카드 기준이에요. 홀 모양은 게임용으로 그렸어요.":"홀 레이아웃은 게임용으로 새로 그린 코스예요."}<br>남자 기본 화이트티 · 여자 기본 레드티</div>
  <button class="btn big" id="stGo" style="width:100%">1번 홀 티오프!</button>
  <button class="btn" id="stBack" style="width:100%;margin-top:6px">◀ 골프장 다시 고르기</button>`;
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{pick.tee=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b))});
@@ -1823,7 +1899,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='2.2';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='2.3';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
@@ -1923,7 +1999,7 @@ if(window.__inapp){const box=$('#inapp');setTimeout(()=>box.classList.remove('hi
  $('#inappStay').onclick=()=>box.classList.add('hidden')}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 requestAnimationFrame(loop);
-window.__G={openLooks,casualOf,changeClub,simRound,resetRound,get ACC(){return ACC},get LOOK(){return LOOK},getMoney,accHist,waitPos,callWaiter,get WO(){return WO},saveRun,loadRun,resumeRun,joinCart,joinableCarts,netMembers,netCatchUp,get scene(){return scene},netQueue,netSync,queueList,activeCarts,mEvent,missions,getMoney,addMoney,openShop,bubble,SPINS,puttRec,updateAI,checkHoleEnd,holeOut,penalty,specialTee,startCut,finalResult,courseHoles,st,FLAGS,P,hotspots,interact,openStart,shotPress,dist,get HO(){return HO},CLUBS,TNAME,reach,goScene,stTee};
+window.__G={npcTalk,npcPos,LNPC,openLooks,casualOf,changeClub,simRound,resetRound,get ACC(){return ACC},get LOOK(){return LOOK},getMoney,accHist,waitPos,callWaiter,get WO(){return WO},saveRun,loadRun,resumeRun,joinCart,joinableCarts,netMembers,netCatchUp,get scene(){return scene},netQueue,netSync,queueList,activeCarts,mEvent,missions,getMoney,addMoney,openShop,bubble,SPINS,puttRec,updateAI,checkHoleEnd,holeOut,penalty,specialTee,startCut,finalResult,courseHoles,st,FLAGS,P,hotspots,interact,openStart,shotPress,dist,get HO(){return HO},CLUBS,TNAME,reach,goScene,stTee};
 }
 </script>
 </body>
