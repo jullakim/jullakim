@@ -57,9 +57,9 @@ html,body{margin:0;height:100%;background:#0c0814;color:var(--ui);font-family:'G
 #clubName{color:var(--acc);font-size:15px;white-space:nowrap}#clubDist{font-size:12px;opacity:.85}
 #gauge{position:relative;height:26px;background:#14101c;border:3px solid #000}
 #gauge div{position:absolute;top:0;bottom:0}
-#gOver{background:#5a1810}#gZone{background:linear-gradient(90deg,rgba(60,200,60,.18) 0%,rgba(50,190,50,.55) 25%,#1a9a1a 50%,rgba(50,190,50,.55) 75%,rgba(60,200,60,.18) 100%);border-left:2px solid #c8ffb8;border-right:2px solid #c8ffb8;box-sizing:border-box}#gZone::before,#gZone::after{content:'';position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,#c8ffb8 0 4px,transparent 4px calc(100% - 4px),#c8ffb8 calc(100% - 4px))}#gZone::before{top:0}#gZone::after{bottom:0}#g0{width:2px;background:#fff}#gauge .gt{width:1px;top:4px;bottom:4px;background:rgba(255,255,255,.55);pointer-events:none}#gauge .gt.mid{top:1px;bottom:1px;width:2px;background:rgba(255,255,255,.8)}#gauge .gtl{position:absolute;bottom:-1px;font-size:7px;line-height:1;color:rgba(255,255,255,.7);transform:translateX(-50%);pointer-events:none}#g100{width:2px;background:var(--acc)}
-#gFill{background:linear-gradient(90deg,#f8b800,#f86000);opacity:.85}#gPow{width:3px;background:#fff;box-shadow:0 0 0 1px #000}
-#gHint{width:10px;background:rgba(128,224,255,.55);box-shadow:inset 0 0 0 1px #80e0ff}#gMark{width:54px;background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.4) 35%,rgba(255,255,255,.4) 46%,#fff 46%,#fff 54%,rgba(255,255,255,.4) 54%,rgba(255,255,255,.4) 65%,rgba(255,255,255,.12));border-left:3px solid #fff;border-right:3px solid #fff;box-sizing:border-box;box-shadow:0 0 0 1px #000,inset 0 0 0 1px rgba(0,0,0,.4);top:-5px!important;bottom:-5px!important}#gMark::before,#gMark::after{content:'';position:absolute;left:-3px;right:-3px;height:3px;background:linear-gradient(90deg,#fff 0 8px,transparent 8px calc(100% - 8px),#fff calc(100% - 8px))}#gMark::before{top:0}#gMark::after{bottom:0}
+#gOver{background:#5a1810}#gZone{background:linear-gradient(90deg,#1e6e1e 0%,#2fa82f 25%,#48e048 50%,#2fa82f 75%,#1e6e1e 100%);}#g0{width:2px;background:#fff}#gauge .gt{width:1px;top:4px;bottom:4px;background:rgba(255,255,255,.55);pointer-events:none}#gauge .gt.mid{top:1px;bottom:1px;width:2px;background:rgba(255,255,255,.8)}#gauge .gtl{position:absolute;bottom:-1px;font-size:7px;line-height:1;color:rgba(255,255,255,.7);transform:translateX(-50%);pointer-events:none}#g100{width:12px;background:var(--acc);box-shadow:0 0 0 1px #000}
+#gFill{display:none}#gPow{width:3px;background:#fff;box-shadow:0 0 0 1px #000}
+#gHint{width:10px;background:rgba(128,224,255,.55);box-shadow:inset 0 0 0 1px #80e0ff}#gMark{width:4px;background:#fff;box-shadow:0 0 0 1px #000;top:-4px!important;bottom:-4px!important}
 #gLabel{position:absolute;right:6px;top:3px;font-size:11px;opacity:.8;pointer-events:none}
 #walkCtl{display:flex;gap:10px;align-items:center}
 #dpad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,40px);gap:2px}
@@ -123,7 +123,10 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
 .sctot{display:flex;flex-direction:column;gap:4px;margin:6px 0}
 .sctot div{display:flex;align-items:center;gap:8px;background:#14101c;border:2px solid #000;padding:6px 8px;font-size:13px}
 .sctot b{color:#ffe040;min-width:58px}.sctot span{flex:1}.sctot em{font-style:normal;color:#fff;font-size:15px}
-#gZoneL{position:absolute;top:-17px;transform:translateX(-50%);font-size:10px;color:#58e858;text-shadow:1px 1px #000;pointer-events:none}
+#gZoneL{position:absolute;top:-17px;transform:translateX(-50%);font-size:10px;color:#58e858;text-shadow:1px 1px #000;pointer-events:none;white-space:nowrap}
+#gauge.ph1 #gZone,#gauge.ph2 #gZone{animation:zp .6s ease-in-out infinite alternate}#gauge.ph1 #gZoneL,#gauge.ph2 #gZoneL{color:#a8ff98;font-weight:bold;font-size:11px}
+@keyframes zp{from{filter:brightness(1)}to{filter:brightness(1.6)}}
+#gArr{position:absolute;top:0;bottom:0;pointer-events:none;color:#fff;font-size:12px;line-height:26px;letter-spacing:-2px;text-shadow:1px 1px #000;display:none}#gauge.ph2 #gArr{display:block;animation:ga .6s linear infinite}@keyframes ga{from{transform:translateX(6px);opacity:.3}to{transform:translateX(-6px);opacity:1}}
 #gauge.tz #gZone{animation:zb .5s steps(2) infinite}#gauge.tp #gMark{animation:zb .5s steps(2) infinite}
 @keyframes zb{50%{background:#ffe040;box-shadow:0 0 0 3px #ffe040}}
 #tutBox{position:absolute;left:8px;right:8px;bottom:8px;background:#14101c;border:3px solid #ffe040;box-shadow:0 0 0 3px #000;padding:10px 12px;font-size:14px;line-height:1.55;pointer-events:none}
@@ -160,7 +163,7 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
     <button id="scoreBtn" class="btn sm">스코어</button>
     <button id="viewBtn" class="btn sm">전체<br>보기</button>
    </div>
-   <div id="gauge"><div id="gOver"></div><div id="gZone"></div><span id="gZoneL">정타</span><div id="g0"></div><div id="g100"></div><div id="gFill"></div><div id="gHint"></div><div class="gt" data-t="25"></div><div class="gt mid" data-t="50"></div><div class="gt" data-t="75"></div><span class="gtl" data-t="25">25</span><span class="gtl" data-t="50">50</span><span class="gtl" data-t="75">75</span><div id="gPow"></div><div id="gMark"></div><span id="gLabel">SHOT: 시작 → 파워 → 임팩트</span></div>
+   <div id="gauge"><div id="gOver"></div><span id="gZoneL">정타</span><span id="gArr">◀◀</span><div id="g0"></div><div id="g100"></div><div id="gFill"></div><div id="gZone"></div><div id="gHint"></div><div class="gt" data-t="25"></div><div class="gt mid" data-t="50"></div><div class="gt" data-t="75"></div><span class="gtl" data-t="25">25</span><span class="gtl" data-t="50">50</span><span class="gtl" data-t="75">75</span><div id="gPow"></div><div id="gMark"></div><span id="gLabel">SHOT: 시작 → 파워 → 임팩트</span></div>
    <div class="row">
     <button id="aimL" class="btn">↺ 방향</button>
     <button id="shotBtn" class="btn big">SHOT!</button>
@@ -187,7 +190,7 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
 <div id="create" class="overlay">
  <div class="panel">
   <div class="title">나이스샷!<br>건백이!</div>
-  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v3.7</b></div>
+  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v3.8</b></div>
   <canvas id="pv" class="pv" width="72" height="44"></canvas>
   <div class="seg" id="acTabs"><button class="btn on" data-ac="in">로그인</button><button class="btn" data-ac="up">새 캐릭터 등록</button></div>
   <div class="acUp"><div class="lbl">성별</div>
@@ -329,13 +332,13 @@ const tTEE=0,tFW=1,tFR=2,tRO=3,tDP=4,tBK=5,tGR=6,tWA=7,tOB=8;
 const TNAME=['티','페어웨이','프린지','러프','깊은 러프','벙커','그린','해저드','OB','카트길'];const tCP=9;
 const LIE=[1,1,.95,.8,.6,.65,1,1,1,.95],FRIC=[4,4,5,9,18,40,1.1,0,0,2.2],REST=[.3,.3,.25,.15,.05,0,.2,0,0,.45],KEEP=[1,1,.9,.7,.4,.05,.8,0,0,1.15];
 const CLUBS=[
- {id:'DR',n:'드라이버',c:250,f:180,l:13,k:.3,cv:1},{id:'W',n:'우드',c:200,f:160,l:16,k:.3,cv:.92},{id:'UT',n:'유틸리티',c:180,f:140,l:19,k:.27,cv:.85},
- {id:'4I',n:'4번 아이언',c:170,f:0,l:21,k:.25,cv:.8},{id:'5I',n:'5번 아이언',c:160,f:0,l:23,k:.24,cv:.78},{id:'6I',n:'6번 아이언',c:150,f:120,l:26,k:.22,cv:.75},
+ {id:'DR',n:'드라이버',c:250,f:180,l:13,k:.202,cv:1},{id:'W',n:'우드',c:200,f:160,l:16,k:.183,cv:.92},{id:'UT',n:'유틸리티',c:180,f:140,l:19,k:.152,cv:.85},
+ {id:'4I',n:'4번 아이언',c:170,f:0,l:21,k:.171,cv:.8},{id:'5I',n:'5번 아이언',c:160,f:0,l:23,k:.24,cv:.78},{id:'6I',n:'6번 아이언',c:150,f:120,l:26,k:.22,cv:.75},
  {id:'7I',n:'7번 아이언',c:140,f:110,l:29,k:.2,cv:.7},{id:'8I',n:'8번 아이언',c:130,f:100,l:33,k:.18,cv:.65},{id:'9I',n:'9번 아이언',c:120,f:90,l:37,k:.16,cv:.6},
  {id:'PW',n:'피칭 웨지',c:100,f:70,l:42,k:.14,cv:.55},{id:'AW',n:'어프로치 웨지',c:80,f:60,l:47,k:.12,cv:.5},{id:'SW',n:'샌드 웨지',c:60,f:50,l:52,k:.1,cv:.45},
  {id:'PT',n:'퍼터',c:25,f:25,putt:true}];
 /* c/f = 남/여 '총 비거리'(캐리+런). CARRY = 캐리 비율(런 포함해서 총거리가 맞도록 보정) */
-const CARRY={DR:.849,W:.864,UT:.898,'4I':.909,'5I':.911,'6I':.92,'7I':.93,'8I':.938,'9I':.947,PW:.952,AW:.958,SW:.966};
+const CARRY={DR:.91,W:.93,UT:.945,'4I':.94,'5I':.911,'6I':.92,'7I':.93,'8I':.938,'9I':.947,PW:.952,AW:.958,SW:.966};
 const GRADES=[['골생아',5],['골린이',5],['백돌이',5],['구십돌이',10],['팔십돌이',15],['싱글',20],['프로',30],['신',50]];
 function getGP(){try{return Math.max(0,+localStorage.getItem('gunbaek_gp')||0)}catch(e){return 0}}
 function gradeOf(pt=getGP()){let base=0;for(let i=0;i<GRADES.length;i++){const need=GRADES[i][1];if(pt<base+need||i===GRADES.length-1)return{i,n:GRADES[i][0],cur:Math.min(need,Math.round((pt-base)*100)/100),need,next:GRADES[i+1]?GRADES[i+1][0]:null};base+=need}}
@@ -502,7 +505,7 @@ function drawGolfer(g,fx,fy,pose,t,flip,L,bag,back){
  const LN=(x0,y0,x1,y1,c,th=1)=>{x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;for(let n=0;n<80;n++){R(x0,y0,th,th,c);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}};
  const SK=L.skin,SKD=shade(SK,.82),SH=L.shirt,SHD=shade(SH,.68),PA=L.pants,PAD=shade(PA,.72),CAP=L.cap||'#000',CAPD=shade(CAP,.6),SHO=L.shoes||'#f4f4f4';
  const fem=L.gender==='F',HA=fem?L.hairF:L.hairM,GL=L.glove||SK,hs=L.hs||(fem?(L.long?'long':'pony'):'short'),LH=fem&&(hs==='long'||hs==='wave'),EY=L.big?'big':(L.eye||'basic');
- const hd=pose==='sad'?1:0;
+ const hd=pose==='sad'||pose==='impact'||pose==='extend'?1:0;
  let la=0,lb=0;if(pose==='walk'&&t>=0){la=t%2?-1:0;lb=t%2?0:-1}
  g.fillStyle='rgba(0,0,0,.3)';g.fillRect(ox+4,oy+31,16,2);
  if(hs==='twin'){const tw=(x)=>{RO(x,4+(pose==='walk'&&t>=0?t%2:0),3,9,HA);R(x+1,5,1,7,shade(HA,1.3));RO(x,12,2,3,HA)};tw(1);tw(20)}
@@ -522,6 +525,9 @@ function drawGolfer(g,fx,fy,pose,t,flip,L,bag,back){
  const SL={x:6,y:16},SR={x:17,y:16};let Hd=null,ct=null,behind=false,two=null;
  if(pose==='address'||pose==='impact'){Hd={x:13,y:24};ct={x:20,y:31}}
  else if(pose==='back'){const tt=clamp(t,0,1.15),a=(45+300*tt)*Math.PI/180;Hd={x:Math.round(lerp(13,3,Math.min(tt,1))),y:Math.round(lerp(24,12,Math.min(tt,1)))};ct={x:Hd.x+Math.cos(a)*15,y:Hd.y+Math.sin(a)*15};behind=tt>.45}
+ else if(pose==='down'){const tt=clamp(t,0,1),a=(345-300*(1-tt))*Math.PI/180;Hd={x:Math.round(lerp(13,4,tt)),y:Math.round(lerp(24,13,tt))};ct={x:Hd.x+Math.cos(a)*15,y:Hd.y+Math.sin(a)*15};behind=tt>.5}
+ else if(pose==='extend'){Hd={x:18,y:22};const a=-25*Math.PI/180;ct={x:Hd.x+Math.cos(a)*15,y:Hd.y+Math.sin(a)*15}}
+ else if(pose==='thru'){Hd={x:21,y:15};const a=-100*Math.PI/180;ct={x:Hd.x+Math.cos(a)*15,y:Hd.y+Math.sin(a)*15};behind=true}
  else if(pose==='finish'){Hd={x:20,y:12};const a=200*Math.PI/180;ct={x:Hd.x+Math.cos(a)*15,y:Hd.y+Math.sin(a)*15};behind=true}
  else if(pose==='cheer'){two=[{x:2,y:5},{x:22,y:5}];ct={x:24,y:-7};Hd=two[1];behind=true}
  else if(pose==='sad'){Hd={x:12,y:25};ct={x:15,y:31}}
@@ -660,7 +666,7 @@ function strike(acc){
  e=clamp(e,-15,15);if(Math.abs(e)<=(c.putt?8.5:ZONE))e=0;st.shotE=e;
  launch(st.ball,st.side,st.club,st.lie,st.aim,g.pow,e,pm,c.putt?0:st.spin);
  if(c.putt){st.pose='impact';later(.25,()=>{if(st.pose==='impact')st.pose='address'});SFX.putt();st.hitstop=1}
- else{st.pose='impact';later(.1,()=>{if(st.pose==='impact')st.pose='finish'});st.hitstop=3;SFX.hit();if(c.id==='DR'&&Math.abs(e)<=ZONE)st.shake=4}
+ else{st.pose='impact';st.swing={t:st.time,p:Math.min(1.1,(g.pow||100)/100)};later(.55,()=>{if(st.pose==='impact')st.pose='finish'});st.hitstop=3;SFX.hit();if(c.id==='DR'&&Math.abs(e)<=ZONE)st.shake=4}
  hud();
 }
 function physStep(b,side,ci,dt){
@@ -1853,7 +1859,7 @@ function renderGolf(){
   const rc=reach(),so=spinOff(st.club,rc,st.spin),lx=Math.sin(st.aim),ly=-Math.cos(st.aim),bp=w2s(b.x,b.y),tp=w2s(b.x+Math.cos(st.aim)*rc+lx*so,b.y+Math.sin(st.aim)*rc+ly*so);
   const n=Math.max(4,Math.floor(Math.hypot(tp.x-bp.x,tp.y-bp.y)/5)),blink=Math.floor(st.time*6)%2;
   for(let i=1;i<n;i++){if((i+Math.floor(st.time*8))%3===0)continue;const q=i/n,wq=w2s(b.x+Math.cos(st.aim)*rc*q+lx*so*q*q,b.y+Math.sin(st.aim)*rc*q+ly*so*q*q);px(wq.x,wq.y,1,1,isPutt()?'#fff':'#ffe860')}
-  if(!isPutt()){const er=Math.max(3,rc*.05*s);ctx.strokeStyle=blink?'#ffe860':'#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(Math.round(tp.x)+.5,Math.round(tp.y)+.5,er,0,Math.PI*2);ctx.stroke();px(tp.x-3,tp.y,7,1,'#fff');px(tp.x,tp.y-3,1,7,'#fff')}
+  if(!isPutt()){const cr=rc*(CARRY[CLUBS[st.club].id]||1),cq=cr/rc,cp=w2s(b.x+Math.cos(st.aim)*cr+lx*so*cq*cq,b.y+Math.sin(st.aim)*cr+ly*so*cq*cq);ctx.fillStyle='#000';ctx.fillRect(Math.round(cp.x)-3,Math.round(cp.y)-3,7,7);ctx.fillStyle='#ff9040';ctx.fillRect(Math.round(cp.x)-2,Math.round(cp.y)-2,5,5);ctx.font='9px Galmuri11, monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#000';ctx.fillText('캐리',cp.x+1,cp.y+9);ctx.fillStyle='#ffb070';ctx.fillText('캐리',cp.x,cp.y+8);const er=Math.max(3,rc*.05*s);ctx.strokeStyle=blink?'#ffe860':'#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(Math.round(tp.x)+.5,Math.round(tp.y)+.5,er,0,Math.PI*2);ctx.stroke();px(tp.x-3,tp.y,7,1,'#fff');px(tp.x,tp.y-3,1,7,'#fff')}
   else{const rc=puttRec(),pw=st.mode==='gauge'&&st.gauge.ph===2?st.gauge.pow:rc.pow,sim=simPutt(b.x,b.y,st.aim,pw);
    const showN=Math.ceil(sim.pts.length*(.85-.08*(HO.gd||2)));sim.pts.slice(0,showN).forEach((q,i)=>{if((i+Math.floor(st.time*10))%3===0)return;const w=w2s(q.x,q.y);px(w.x-1,w.y-1,2,2,'rgba(255,255,255,'+(1-i/showN*.7)+')')});
    const dd=dist(b,HO.pin),rt=w2s(b.x+Math.cos(rc.a)*dd,b.y+Math.sin(rc.a)*dd);ctx.strokeStyle=blink?'#80e0ff':'#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(Math.round(rt.x)+.5,Math.round(rt.y)+.5,6,0,7);ctx.stroke();
@@ -1866,6 +1872,7 @@ function renderGolf(){
   const q=w2s(a.ball.x,a.ball.y),hz=a.ball.z*Math.max(1,s)*.5;px(q.x-1,q.y,3,1,'rgba(0,0,0,.35)');px(q.x-1,q.y-hz-2,2,2,a.col)}
  const gp=w2s(st.golfer.x,st.golfer.y),fl=Math.cos(st.aim)<-.2,bk=Math.sin(st.aim)<-.35;
  let pose=st.pose,t=0;if(st.mode==='gauge'){pose='back';t=st.gauge.v/100*(isPutt()?.3:1)}
+ else if(st.swing&&st.time-st.swing.t<.9&&(pose==='impact'||pose==='finish')){const e=st.time-st.swing.t,P=st.swing.p;if(e<.1){pose='down';t=P*(1-e/.1)}else if(e<.2)pose='impact';else if(e<.34)pose='extend';else if(e<.55)pose='thru';else pose='finish'}
  const fx=fl?gp.x+9:gp.x-8,fy=gp.y+1;
  if(fx>-30&&fx<W+30&&fy>-10&&fy<H+40)drawGolfer(ctx,fx,fy,pose,t,fl,LOOK,false,bk);
  if(st.mode!=='holed'||dist(b,HO.pin)>.3){
@@ -1895,7 +1902,7 @@ function hud(){
  if(!golf){$('#hudL').innerHTML=st.mode==='scene'?`<b>${esc(LOOK.name)}</b> <span style="color:#80e0ff">[${gradeOf().n}]</span>${ACC.id?'':' (연습)'}${FLAGS.checked?` · 락커 ${FLAGS.locker}`:''}${ACC.id&&mailUnread()?` · <span style="color:#ffe040">📮${mailUnread()}</span>`:''}<br>${moneyTxt()}G${whoHTML(6)}`:'';$('#hudR').innerHTML=st.mode==='scene'?({front:'클럽하우스 앞',lobby:'로비',locker:'남자 락커룸',lockerF:'여자 락커룸',rest:'레스토랑 엘도라도',bathM:'남탕',bathF:'여탕',wc:'화장실'})[scene]:'';return}
  const c=CLUBS[st.club],d=dist(st.ball,HO.pin),lf=lieF(st.club,st.lie);
  $('#clubName').textContent=c.n;
- $('#clubDist').textContent=c.putt?`최대 ${puttMax()}m`:`${Math.round(clubTot(st.club,st.ball)*lf)}m${lf<1?` (라이 ${Math.round(lf*100)}%)`:''}`;
+ $('#clubDist').innerHTML=c.putt?`최대 ${puttMax()}m`:`${Math.round(clubTot(st.club,st.ball)*lf)}m<small style="font-size:8px;color:#ffb070;white-space:nowrap"> 캐리${Math.round(clubTot(st.club,st.ball)*lf*(CARRY[c.id]||1))}</small>${lf<1?` (라이 ${Math.round(lf*100)}%)`:''}`;
  $('#pinDist').textContent=d<20?d.toFixed(1):Math.round(d);$('#lie').textContent=TNAME[st.lie];
  $('#hudL').innerHTML=`${esc(dn(st.course.name))}<br><b>HOLE ${HO.no}</b> PAR ${HO.par} · ${holeLen()}m · HCP ${HO.hcp}<br>${esc(LOOK.name)} · <b>${st.strokes}</b>타 · 누적 <b>${fmtPar(toPar(st.card))}</b>`+(NET.room?`<br><span style="font-size:11px;color:#80e0ff">접속 ${whoList().length}명 · ${whoList().filter(w=>!w.me).slice(0,3).map(w=>esc(w.nm)).join(', ')}</span>`:'');
  const GDs=HO.gd||2,gTxt=`그린 ${'★'.repeat(GDs)}${'☆'.repeat(5-GDs)}<br><small>${GDs>=4?'빠르고 굴곡 심함':GDs>=3?'보통 빠르기':'느리고 완만'}</small><br><small style="color:#80e0ff">바람 영향 없음</small><br><small>밝은 곳=높음 · 어두운 곳=낮음<br>화살표=굴러가는 방향<br><span style="color:#d8ffd0">■</span>완만 <span style="color:#ffe040">■</span>보통 <span style="color:#ff7840">■</span>급함</small>`;
@@ -1907,10 +1914,11 @@ document.querySelectorAll('#gauge .gt').forEach(e=>e.style.left=`calc(${pct(+e.d
 function gaugeUI(){
  const g=st.gauge;
  $('#gOver').style.left=pct(100);$('#gOver').style.width=(15/130*100)+'%';$('#gZone').style.left=pct(-ZONE);$('#gZone').style.width=(ZONE*2/130*100)+'%';$('#gZoneL').style.left=pct(0);
- $('#g0').style.left=pct(0);$('#g100').style.left=pct(100);$('#gMark').style.left=`calc(${pct(g.ph?g.v:0)} - 27px)`;
+ $('#g0').style.left=pct(0);$('#g100').style.left=`calc(${pct(100)} - 6px)`;$('#gMark').style.left=`calc(${pct(g.ph?g.v:0)} - 2px)`;
  const f=$('#gFill');f.style.left=pct(0);f.style.width=g.ph===1?(Math.max(0,g.v)/130*100)+'%':g.ph===2?(g.pow/130*100)+'%':'0';
  $('#gPow').style.display=g.ph===2?'block':'none';$('#gPow').style.left=pct(g.pow);
- const h=$('#gHint');if(HO&&isPutt()&&!['cut','done','scene','create'].includes(st.mode)){const rp=puttRec().pow;h.style.display='block';h.style.left=`calc(${pct(rp)} - 5px)`;$('#gLabel').textContent=`추천 파워 ${Math.round(rp)}% (하늘색)`}else{h.style.display='none';$('#gLabel').textContent='SHOT: 시작 → 파워 → 임팩트'}
+ const h=$('#gHint');if(HO&&isPutt()&&!['cut','done','scene','create'].includes(st.mode)){const rp=puttRec().pow;h.style.display='block';h.style.left=`calc(${pct(rp)} - 5px)`;$('#gLabel').textContent=`추천 파워 ${Math.round(rp)}% (하늘색)`}else{h.style.display='none';$('#gLabel').textContent=st.mode!=='gauge'?'탭① 시작 → 탭② 파워 → 탭③ 정타':st.gauge.ph===1?'탭② 원하는 파워에서 멈추기':'탭③ 흰 선이 초록 정타에 오면 탭!'}
+ {const gg=$('#gauge'),ph=st.mode==='gauge'?st.gauge.ph:0;gg.classList.toggle('ph1',ph===1);gg.classList.toggle('ph2',ph===2);$('#gZoneL').textContent=ph===2?'정타 ◀ 여기서 탭!':'정타';if(ph===2)$('#gArr').style.left=`calc(${pct(Math.max(ZONE+3,Math.min(st.gauge.v-6,60)))} )`}
 }
 function setControls(m){$('#rbtns').classList.toggle('hidden',m!=='golf');$('#emoBar').classList.add('hidden');$('#golfCtl').classList.toggle('hidden',m!=='golf');$('#walkCtl').classList.toggle('hidden',m!=='walk');layout();hud()}
 
@@ -1956,7 +1964,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='3.7';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='3.8';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
@@ -2056,7 +2064,7 @@ if(window.__inapp){const box=$('#inapp');setTimeout(()=>box.classList.remove('hi
  $('#inappStay').onclick=()=>box.classList.add('hidden')}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 requestAnimationFrame(loop);
-window.__G={get NET(){return NET},openBill,payBill,listAccounts,pastGP,gradeOf,getGP,showRecords,npcTalk,npcPos,LNPC,openLooks,casualOf,changeClub,simRound,resetRound,get ACC(){return ACC},get LOOK(){return LOOK},getMoney,accHist,waitPos,callWaiter,get WO(){return WO},saveRun,loadRun,resumeRun,joinCart,joinableCarts,netMembers,netCatchUp,get scene(){return scene},netQueue,netSync,queueList,activeCarts,mEvent,missions,getMoney,addMoney,openShop,bubble,SPINS,puttRec,updateAI,checkHoleEnd,holeOut,penalty,specialTee,startCut,finalResult,courseHoles,st,FLAGS,P,hotspots,interact,openStart,shotPress,dist,get HO(){return HO},CLUBS,TNAME,reach,goScene,stTee};
+window.__G={drawGolfer,get NET(){return NET},openBill,payBill,listAccounts,pastGP,gradeOf,getGP,showRecords,npcTalk,npcPos,LNPC,openLooks,casualOf,changeClub,simRound,resetRound,get ACC(){return ACC},get LOOK(){return LOOK},getMoney,accHist,waitPos,callWaiter,get WO(){return WO},saveRun,loadRun,resumeRun,joinCart,joinableCarts,netMembers,netCatchUp,get scene(){return scene},netQueue,netSync,queueList,activeCarts,mEvent,missions,getMoney,addMoney,openShop,bubble,SPINS,puttRec,updateAI,checkHoleEnd,holeOut,penalty,specialTee,startCut,finalResult,courseHoles,st,FLAGS,P,hotspots,interact,openStart,shotPress,dist,get HO(){return HO},CLUBS,TNAME,reach,goScene,stTee};
 }
 </script>
 </body>
