@@ -59,7 +59,7 @@ html,body{margin:0;height:100%;background:#0c0814;color:var(--ui);font-family:'G
 #gauge div{position:absolute;top:0;bottom:0}
 #gOver{background:#5a1810}#gZone{background:linear-gradient(90deg,rgba(60,200,60,.18) 0%,rgba(50,190,50,.55) 25%,#1a9a1a 50%,rgba(50,190,50,.55) 75%,rgba(60,200,60,.18) 100%);border-left:2px solid #c8ffb8;border-right:2px solid #c8ffb8;box-sizing:border-box}#gZone::before,#gZone::after{content:'';position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,#c8ffb8 0 4px,transparent 4px calc(100% - 4px),#c8ffb8 calc(100% - 4px))}#gZone::before{top:0}#gZone::after{bottom:0}#g0{width:2px;background:#fff}#gauge .gt{width:1px;top:4px;bottom:4px;background:rgba(255,255,255,.55);pointer-events:none}#gauge .gt.mid{top:1px;bottom:1px;width:2px;background:rgba(255,255,255,.8)}#gauge .gtl{position:absolute;bottom:-1px;font-size:7px;line-height:1;color:rgba(255,255,255,.7);transform:translateX(-50%);pointer-events:none}#g100{width:2px;background:var(--acc)}
 #gFill{background:linear-gradient(90deg,#f8b800,#f86000);opacity:.85}#gPow{width:3px;background:#fff;box-shadow:0 0 0 1px #000}
-#gHint{width:10px;background:rgba(128,224,255,.55);box-shadow:inset 0 0 0 1px #80e0ff}#gMark{width:18px;background:linear-gradient(90deg,rgba(255,255,255,.25),rgba(255,255,255,.7) 30%,#fff 50%,rgba(255,255,255,.7) 70%,rgba(255,255,255,.25));border-left:2px solid #fff;border-right:2px solid #fff;box-sizing:border-box;box-shadow:0 0 0 1px #000,inset 0 0 0 1px rgba(0,0,0,.35);top:-4px!important;bottom:-4px!important}#gMark::before,#gMark::after{content:'';position:absolute;left:-2px;right:-2px;height:2px;background:linear-gradient(90deg,#fff 0 4px,transparent 4px calc(100% - 4px),#fff calc(100% - 4px))}#gMark::before{top:0}#gMark::after{bottom:0}
+#gHint{width:10px;background:rgba(128,224,255,.55);box-shadow:inset 0 0 0 1px #80e0ff}#gMark{width:54px;background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.4) 35%,rgba(255,255,255,.4) 46%,#fff 46%,#fff 54%,rgba(255,255,255,.4) 54%,rgba(255,255,255,.4) 65%,rgba(255,255,255,.12));border-left:3px solid #fff;border-right:3px solid #fff;box-sizing:border-box;box-shadow:0 0 0 1px #000,inset 0 0 0 1px rgba(0,0,0,.4);top:-5px!important;bottom:-5px!important}#gMark::before,#gMark::after{content:'';position:absolute;left:-3px;right:-3px;height:3px;background:linear-gradient(90deg,#fff 0 8px,transparent 8px calc(100% - 8px),#fff calc(100% - 8px))}#gMark::before{top:0}#gMark::after{bottom:0}
 #gLabel{position:absolute;right:6px;top:3px;font-size:11px;opacity:.8;pointer-events:none}
 #walkCtl{display:flex;gap:10px;align-items:center}
 #dpad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,40px);gap:2px}
@@ -187,7 +187,7 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
 <div id="create" class="overlay">
  <div class="panel">
   <div class="title">나이스샷!<br>건백이!</div>
-  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v3.6</b></div>
+  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v3.7</b></div>
   <canvas id="pv" class="pv" width="72" height="44"></canvas>
   <div class="seg" id="acTabs"><button class="btn on" data-ac="in">로그인</button><button class="btn" data-ac="up">새 캐릭터 등록</button></div>
   <div class="acUp"><div class="lbl">성별</div>
@@ -1907,7 +1907,7 @@ document.querySelectorAll('#gauge .gt').forEach(e=>e.style.left=`calc(${pct(+e.d
 function gaugeUI(){
  const g=st.gauge;
  $('#gOver').style.left=pct(100);$('#gOver').style.width=(15/130*100)+'%';$('#gZone').style.left=pct(-ZONE);$('#gZone').style.width=(ZONE*2/130*100)+'%';$('#gZoneL').style.left=pct(0);
- $('#g0').style.left=pct(0);$('#g100').style.left=pct(100);$('#gMark').style.left=`calc(${pct(g.ph?g.v:0)} - 9px)`;
+ $('#g0').style.left=pct(0);$('#g100').style.left=pct(100);$('#gMark').style.left=`calc(${pct(g.ph?g.v:0)} - 27px)`;
  const f=$('#gFill');f.style.left=pct(0);f.style.width=g.ph===1?(Math.max(0,g.v)/130*100)+'%':g.ph===2?(g.pow/130*100)+'%':'0';
  $('#gPow').style.display=g.ph===2?'block':'none';$('#gPow').style.left=pct(g.pow);
  const h=$('#gHint');if(HO&&isPutt()&&!['cut','done','scene','create'].includes(st.mode)){const rp=puttRec().pow;h.style.display='block';h.style.left=`calc(${pct(rp)} - 5px)`;$('#gLabel').textContent=`추천 파워 ${Math.round(rp)}% (하늘색)`}else{h.style.display='none';$('#gLabel').textContent='SHOT: 시작 → 파워 → 임팩트'}
@@ -1956,7 +1956,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='3.6';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='3.7';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
