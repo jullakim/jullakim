@@ -187,7 +187,7 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
 <div id="create" class="overlay">
  <div class="panel">
   <div class="title">나이스샷!<br>건백이!</div>
-  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v3.4</b></div>
+  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v3.5</b></div>
   <canvas id="pv" class="pv" width="72" height="44"></canvas>
   <div class="seg" id="acTabs"><button class="btn on" data-ac="in">로그인</button><button class="btn" data-ac="up">새 캐릭터 등록</button></div>
   <div class="acUp"><div class="lbl">성별</div>
@@ -322,7 +322,7 @@ function clap(n=16){for(let i=0;i<n;i++)noise(.05,.07,Math.random()*1.3)}
 function loadRec(){const z={rounds:0,strokes:0,longest:0,hio:0,birdies:0};try{return{...z,...JSON.parse(localStorage.getItem('gunbaek_rec')||'{}')}}catch(e){return z}}
 function showRecords(){const R=loadRec();let best=[];try{best=Object.entries(JSON.parse(localStorage.getItem('gunbaek_best')||'{}')).sort((a,b)=>a[1]-b[1]).slice(0,3)}catch(e){}
  const H=ACC.rec&&Array.isArray(ACC.rec.hist)?ACC.rec.hist.slice(-5).reverse():[];const G=gradeOf(),gb=gradeBonus(G.i);
-talk('트로피 진열장',`등급: ${G.n} (${G.cur}/${G.need}점${G.next?` → ${G.next}`:' · 최고 등급'})\n비거리 보정: ${gb>=0?'+':''}${gb}m (백돌이 기준)\n4인 18홀=1점 · 3인 0.75 · 2인 0.5 · 혼자 0.25\n\n`+(H.length?'최근 라운드\n'+H.map(h=>{const d=new Date(h.d);return`${d.getMonth()+1}/${d.getDate()} ${dn(h.c)} ${h.s}타(${fmtPar(h.tp)})`}).join('\n')+'\n\n':'')+(R.rounds?`18홀 완주 ${R.rounds}회 · 평균 ${(R.strokes/R.rounds).toFixed(1)}타\n최장 드라이브 ${R.longest}m · 버디 이상 ${R.birdies}개 · 홀인원 ${R.hio}회\n베스트: ${best.map(([n,v])=>`${dn(n)} ${v}타`).join(' / ')}`:'아직 기록이 없어요.\n18홀을 완주하면 여기에 기록이 쌓여요!'),[{t:'확인'},{t:'등록된 캐릭터 보기',fn:listAccounts}])}
+talk('트로피 진열장',`등급: ${G.n} (${G.cur}/${G.need}점${G.next?` → ${G.next}`:' · 최고 등급'})\n비거리 보정: ${gb>=0?'+':''}${gb}m (백돌이 기준)\n홀마다 적립: 4인 18홀=1점 · 3인 0.75 · 2인 0.5 · 혼자 0.25 (1홀만 쳐도 1/18씩)\n\n`+(H.length?'최근 라운드\n'+H.map(h=>{const d=new Date(h.d);return`${d.getMonth()+1}/${d.getDate()} ${dn(h.c)} ${h.s}타(${fmtPar(h.tp)})`}).join('\n')+'\n\n':'')+(R.rounds?`18홀 완주 ${R.rounds}회 · 평균 ${(R.strokes/R.rounds).toFixed(1)}타\n최장 드라이브 ${R.longest}m · 버디 이상 ${R.birdies}개 · 홀인원 ${R.hio}회\n베스트: ${best.map(([n,v])=>`${dn(n)} ${v}타`).join(' / ')}`:'아직 기록이 없어요.\n18홀을 완주하면 여기에 기록이 쌓여요!'),[{t:'확인'},{t:'등록된 캐릭터 보기',fn:listAccounts}])}
 
 /* ===== 지형 ===== */
 const tTEE=0,tFW=1,tFR=2,tRO=3,tDP=4,tBK=5,tGR=6,tWA=7,tOB=8;
@@ -340,6 +340,9 @@ const GRADES=[['골생아',5],['골린이',5],['백돌이',5],['구십돌이',10
 function getGP(){try{return Math.max(0,+localStorage.getItem('gunbaek_gp')||0)}catch(e){return 0}}
 function gradeOf(pt=getGP()){let base=0;for(let i=0;i<GRADES.length;i++){const need=GRADES[i][1];if(pt<base+need||i===GRADES.length-1)return{i,n:GRADES[i][0],cur:Math.min(need,Math.round((pt-base)*100)/100),need,next:GRADES[i+1]?GRADES[i+1][0]:null};base+=need}}
 const gradeBonus=i=>(i-2)*5;
+function holeHumans(){return st.net?Math.min(4,1+(st.group||[]).filter(a=>a.kind==='net'&&!a.left).length):1}
+function awardHole(){const hum=holeHumans(),add=hum*.25/18,g0=gradeOf(),np=Math.round((getGP()+add)*10000)/10000;try{localStorage.setItem('gunbaek_gp',String(np))}catch(e){}st.roundGP=(st.roundGP||0)+add;
+ const g1=gradeOf(np);if(g1.i>g0.i)later(3.5,()=>{popup(`🎉 등급 UP! ${g0.n} → ${g1.n} · 비거리 +5m`,'good',3600);SFX.fan&&SFX.fan()});if(st.card.length%3===0&&typeof accSave==='function')accSave()}
 function pastGP(hist,rounds){const H=Array.isArray(hist)?hist:[];let p=0;for(const h of H){const n=+(h&&h.n)||0;p+=n<=0?.25:Math.min(4,n)*.25}p+=Math.max(0,(+rounds||0)-H.length)*.25;return Math.round(p*100)/100}
 function localGPMigrate(){try{if(localStorage.getItem('gunbaek_gpv')==='1')return;const c=pastGP([],loadRec().rounds),v=Math.max(getGP(),c);localStorage.setItem('gunbaek_gp',String(v));localStorage.setItem('gunbaek_gpv','1');if(c>0)setTimeout(()=>popup(`지난 라운드 ${loadRec().rounds}회 반영 · 등급 ${gradeOf(v).n}`,'good small',2600),1500)}catch(e){}}
 const clubTot=(ci,b)=>{const c=CLUBS[ci],d=b&&b.fem?c.f:c.c;return c.putt?d:Math.max(20,d+(b&&b.gr!=null?gradeBonus(b.gr):0))};
@@ -810,7 +813,7 @@ function holeOut(){
 function pickup(){if(st.course&&st.course.rid==='jeju')mEvent('jeju');st.mode='holed';st.strokes=HO.par*2;popup('양파… 픽업','bad');SFX.bad();st.pose='sad';finishMe('양파',2)}
 function showResult(nm){
  const d=st.strokes-HO.par;
- st.card.push({no:HO.no,par:HO.par,len:holeLen(),hcp:HO.hcp,s:st.strokes,nm});
+ st.card.push({no:HO.no,par:HO.par,len:holeLen(),hcp:HO.hcp,s:st.strokes,nm});awardHole();
  if(st.group)st.group.forEach(a=>{if(a.kind!=='net')a.card.push({par:HO.par,s:a.strokes,nm:a.nm})});$('#mm').classList.add('hidden');
  if(d<=-1)st.stats.birdies+=(d===-1?1:0),st.stats.eagles+=(d<=-2?1:0);if(d===0)st.stats.pars++;if(st.strokes===1)st.stats.hio++;
  setControls('none');
@@ -899,9 +902,7 @@ function renderCut(){
 }
 function finalResult(){
  clearRun();st.mode='done';const tot=st.card.reduce((a,r)=>a+r.s,0),tp=toPar(st.card),S=st.stats;
- {const hum=st.net?Math.min(4,1+(st.group||[]).filter(a=>a.kind==='net'&&!a.left).length):1,add=hum*.25,g0=gradeOf(),np=Math.round((getGP()+add)*100)/100;try{localStorage.setItem('gunbaek_gp',String(np))}catch(e){}
-  const g1=gradeOf(np);later(2.2,()=>popup(`등급 포인트 +${add} (${hum}명 라운드) · ${g1.n} ${g1.cur}/${g1.need}`,'good small',3200));
-  if(g1.i>g0.i)later(5.6,()=>{popup(`🎉 등급 UP! ${g0.n} → ${g1.n} · 비거리 +5m`,'good',3600);SFX.fan&&SFX.fan()});accSave&&accSave()}
+ {const g=gradeOf(),got=Math.round((st.roundGP||0)*100)/100;later(2.2,()=>popup(`이번 라운드 등급 포인트 +${got} · ${g.n} ${g.cur}/${g.need}`,'good small',3200));st.roundGP=0;accSave&&accSave()}
  const money=1000+S.pars*100+S.birdies*300+S.eagles*1000+S.hio*5000;
  let best=null;try{const B=JSON.parse(localStorage.getItem('gunbaek_best')||'{}');best=B[st.course.name];if(best==null||tot<best){B[st.course.name]=tot;localStorage.setItem('gunbaek_best',JSON.stringify(B))}}catch(e){}
  const nb=best==null||tot<best;
@@ -1955,7 +1956,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='3.4';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='3.5';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
