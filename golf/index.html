@@ -59,7 +59,7 @@ html,body{margin:0;height:100%;background:#0c0814;color:var(--ui);font-family:'G
 #gauge div{position:absolute;top:0;bottom:0}
 #gOver{background:#5a1810}#gZone{background:linear-gradient(90deg,rgba(60,200,60,.18) 0%,rgba(50,190,50,.55) 25%,#1a9a1a 50%,rgba(50,190,50,.55) 75%,rgba(60,200,60,.18) 100%);border-left:2px solid #c8ffb8;border-right:2px solid #c8ffb8;box-sizing:border-box}#gZone::before,#gZone::after{content:'';position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,#c8ffb8 0 4px,transparent 4px calc(100% - 4px),#c8ffb8 calc(100% - 4px))}#gZone::before{top:0}#gZone::after{bottom:0}#g0{width:2px;background:#fff}#gauge .gt{width:1px;top:4px;bottom:4px;background:rgba(255,255,255,.55);pointer-events:none}#gauge .gt.mid{top:1px;bottom:1px;width:2px;background:rgba(255,255,255,.8)}#gauge .gtl{position:absolute;bottom:-1px;font-size:7px;line-height:1;color:rgba(255,255,255,.7);transform:translateX(-50%);pointer-events:none}#g100{width:2px;background:var(--acc)}
 #gFill{background:linear-gradient(90deg,#f8b800,#f86000);opacity:.85}#gPow{width:3px;background:#fff;box-shadow:0 0 0 1px #000}
-#gHint{width:10px;background:rgba(128,224,255,.55);box-shadow:inset 0 0 0 1px #80e0ff}#gMark{width:14px;background:linear-gradient(90deg,rgba(255,255,255,.25),rgba(255,255,255,.7) 30%,#fff 50%,rgba(255,255,255,.7) 70%,rgba(255,255,255,.25));border-left:2px solid #fff;border-right:2px solid #fff;box-sizing:border-box;box-shadow:0 0 0 1px #000,inset 0 0 0 1px rgba(0,0,0,.35);top:-4px!important;bottom:-4px!important}#gMark::before,#gMark::after{content:'';position:absolute;left:-2px;right:-2px;height:2px;background:linear-gradient(90deg,#fff 0 4px,transparent 4px calc(100% - 4px),#fff calc(100% - 4px))}#gMark::before{top:0}#gMark::after{bottom:0}
+#gHint{width:10px;background:rgba(128,224,255,.55);box-shadow:inset 0 0 0 1px #80e0ff}#gMark{width:18px;background:linear-gradient(90deg,rgba(255,255,255,.25),rgba(255,255,255,.7) 30%,#fff 50%,rgba(255,255,255,.7) 70%,rgba(255,255,255,.25));border-left:2px solid #fff;border-right:2px solid #fff;box-sizing:border-box;box-shadow:0 0 0 1px #000,inset 0 0 0 1px rgba(0,0,0,.35);top:-4px!important;bottom:-4px!important}#gMark::before,#gMark::after{content:'';position:absolute;left:-2px;right:-2px;height:2px;background:linear-gradient(90deg,#fff 0 4px,transparent 4px calc(100% - 4px),#fff calc(100% - 4px))}#gMark::before{top:0}#gMark::after{bottom:0}
 #gLabel{position:absolute;right:6px;top:3px;font-size:11px;opacity:.8;pointer-events:none}
 #walkCtl{display:flex;gap:10px;align-items:center}
 #dpad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,40px);gap:2px}
@@ -187,7 +187,7 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
 <div id="create" class="overlay">
  <div class="panel">
   <div class="title">나이스샷!<br>건백이!</div>
-  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v3.3</b></div>
+  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v3.4</b></div>
   <canvas id="pv" class="pv" width="72" height="44"></canvas>
   <div class="seg" id="acTabs"><button class="btn on" data-ac="in">로그인</button><button class="btn" data-ac="up">새 캐릭터 등록</button></div>
   <div class="acUp"><div class="lbl">성별</div>
@@ -632,7 +632,7 @@ function shotPress(){ac();
  if(st.mode!=='gauge')return;const g=st.gauge;
  if(g.ph===1){g.pow=Math.max(2,Math.min(g.v,110));g.ph=2;g.d=-1;g.t=0;SFX.set()}else if(g.ph===2)strike(g.v)}
 const SPINS=['기본','백스핀','탑스핀','드로우','페이드'];
-const ZONE=8;
+const ZONE=10;
 function launch(b,side,ci,lie,aim,pow,e,pm,sp=0){const c=CLUBS[ci];b.lipped=false;b.spinKeep=1;
  if(c.putt){const D=HO.gd||2,d=pm*pow/100*(1+gauss()*(.1+.02*D)),v0=Math.sqrt(2*GF()*Math.max(.05,d)),a=aim-e*.0025+gauss()*(.009+.003*D);b.vx=Math.cos(a)*v0;b.vy=Math.sin(a)*v0;b.vz=0;b.z=0;b.air=false;side.x=side.y=0}
  else{const lf=lieF(ci,lie),ov=b.ov||null;b.ov=null;let carry=clubTot(ci,b)*CARRY[c.id]*Math.min(pow,100)/100*lf;if(Math.abs(e)>ZONE)carry*=1-Math.min(Math.abs(e),15)*.012;
@@ -654,7 +654,7 @@ function strike(acc){
   else if(r<.14){st.mode='aim';st.pose='finish';st.gauge={ph:0,v:0,pow:0};popup('헛스윙! 다시 치세요 (+1타)','bad',1800);SFX.miss&&SFX.miss();later(1,()=>{if(st.mode==='aim')st.pose='address'});hud();return}
   else{const dd=(10+Math.random()*40)*(Math.random()<.5?-1:1);st.ball.ov={d:dd};later(.6,()=>popup(dd>0?`오버스윙 · 정타! +${Math.round(dd)}m`:`오버스윙 · 덜 맞음 ${Math.round(dd)}m`,dd>0?'good small':'bad small',1600))}
   e+=(Math.random()-.5)*(g.pow-100)*.8}
- e=clamp(e,-15,15);if(Math.abs(e)<=(c.putt?7:ZONE))e=0;st.shotE=e;
+ e=clamp(e,-15,15);if(Math.abs(e)<=(c.putt?8.5:ZONE))e=0;st.shotE=e;
  launch(st.ball,st.side,st.club,st.lie,st.aim,g.pow,e,pm,c.putt?0:st.spin);
  if(c.putt){st.pose='impact';later(.25,()=>{if(st.pose==='impact')st.pose='address'});SFX.putt();st.hitstop=1}
  else{st.pose='impact';later(.1,()=>{if(st.pose==='impact')st.pose='finish'});st.hitstop=3;SFX.hit();if(c.id==='DR'&&Math.abs(e)<=ZONE)st.shake=4}
@@ -695,7 +695,7 @@ function simRound(P0){const pr=Object.assign({pE:4,pI:97,eS:6,putP:5,putE:5,fem:
   while(!done&&n<hd.par*2){const lie=terrainAt(b.x,b.y),d=dist(b,HO.pin);
    if(lie===tGR&&d<=1.5){n++;putts++;break}
    const ci=autoClub(b,lie),c=CLUBS[ci],prev={x:b.x,y:b.y};n++;let pow,e,aim;
-   if(c.putt){putts++;st.ball=b;st.lie=lie;st.rec=null;const rc=puttRec();aim=rc.a;pow=clamp(rc.pow*(1+gauss()*pr.putP/100),2,110);e=gauss()*pr.putE;if(Math.abs(e)<=7)e=0;b.noDisp=true;launch(b,side,ci,lie,aim,pow,e,puttMax(b))}
+   if(c.putt){putts++;st.ball=b;st.lie=lie;st.rec=null;const rc=puttRec();aim=rc.a;pow=clamp(rc.pow*(1+gauss()*pr.putP/100),2,110);e=gauss()*pr.putE;if(Math.abs(e)<=8.5)e=0;b.noDisp=true;launch(b,side,ci,lie,aim,pow,e,puttMax(b))}
    else{const rc=reach(ci,b,lie);const want=d>=rc?pr.pI:clamp(d/rc*100,8,100);pow=want+gauss()*pr.pE;e=clamp(gauss()*pr.eS,-15,15);aim=defaultAim(b,ci,lie);
     if(pow>100){const r=Math.random();if(r<.05)b.ov={shank:(Math.random()<.5?-1:1)*.95};else if(r<.14){continue}else b.ov={d:(10+Math.random()*40)*(Math.random()<.5?-1:1)};e+=(Math.random()-.5)*(pow-100)*.8}
     e=clamp(e,-15,15);if(Math.abs(e)<=ZONE)e=0;launch(b,side,ci,lie,aim,pow,e,0)}
@@ -1906,7 +1906,7 @@ document.querySelectorAll('#gauge .gt').forEach(e=>e.style.left=`calc(${pct(+e.d
 function gaugeUI(){
  const g=st.gauge;
  $('#gOver').style.left=pct(100);$('#gOver').style.width=(15/130*100)+'%';$('#gZone').style.left=pct(-ZONE);$('#gZone').style.width=(ZONE*2/130*100)+'%';$('#gZoneL').style.left=pct(0);
- $('#g0').style.left=pct(0);$('#g100').style.left=pct(100);$('#gMark').style.left=`calc(${pct(g.ph?g.v:0)} - 7px)`;
+ $('#g0').style.left=pct(0);$('#g100').style.left=pct(100);$('#gMark').style.left=`calc(${pct(g.ph?g.v:0)} - 9px)`;
  const f=$('#gFill');f.style.left=pct(0);f.style.width=g.ph===1?(Math.max(0,g.v)/130*100)+'%':g.ph===2?(g.pow/130*100)+'%':'0';
  $('#gPow').style.display=g.ph===2?'block':'none';$('#gPow').style.left=pct(g.pow);
  const h=$('#gHint');if(HO&&isPutt()&&!['cut','done','scene','create'].includes(st.mode)){const rp=puttRec().pow;h.style.display='block';h.style.left=`calc(${pct(rp)} - 5px)`;$('#gLabel').textContent=`추천 파워 ${Math.round(rp)}% (하늘색)`}else{h.style.display='none';$('#gLabel').textContent='SHOT: 시작 → 파워 → 임팩트'}
@@ -1955,7 +1955,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='3.3';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='3.4';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
