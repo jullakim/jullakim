@@ -187,7 +187,7 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
 <div id="create" class="overlay">
  <div class="panel">
   <div class="title">나이스샷!<br>건백이!</div>
-  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v3.2</b></div>
+  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v3.3</b></div>
   <canvas id="pv" class="pv" width="72" height="44"></canvas>
   <div class="seg" id="acTabs"><button class="btn on" data-ac="in">로그인</button><button class="btn" data-ac="up">새 캐릭터 등록</button></div>
   <div class="acUp"><div class="lbl">성별</div>
@@ -372,10 +372,10 @@ function genHole(seed,par,len,noRender){
  if(par===3){if(TH.seaPar3||wr<.5){const f=.55;water={...tf({x:lerp(Tl.x,Gl.x,f),y:lerp(Tl.y,Gl.y,f)}),r:TH.seaPar3?13+r()*3:8+r()*4}}}
  else if(wr<.4)water={...tf({x:Cl.x-18,y:Cl.y+dir*40}),r:12+r()*5};
  else if(wr<.7){const s=l1+l2-R-24;const p=s<l1?{x:lerp(Tl.x,Cl.x,s/l1),y:lerp(Tl.y,Cl.y,s/l1)}:{x:lerp(Cl.x,Gl.x,(s-l1)/l2),y:lerp(Cl.y,Gl.y,(s-l1)/l2)};water={...tf(p),r:7.5+r()*2}}
- const GD=1+Math.floor(r()*3)+(r()<.3?1:0);let sa=r()*Math.PI*2;const sm=.1+GD*.07+r()*.12,wa=r()*Math.PI*2,ws=Math.min(8,Math.round(r()*60)/10+(TH.wind||0));
+ const GD=1+Math.floor(r()*2)+(r()<.25?1:0);let sa=r()*Math.PI*2;const sm=.06+GD*.05+r()*.08,wa=r()*Math.PI*2,ws=Math.min(8,Math.round(r()*60)/10+(TH.wind||0));
  const halla=TH.halla&&st.course?(hashStr(st.course.name)%628)/100:null;if(halla!=null)sa=halla+Math.PI+(r()-.5)*.7;
  HO={seed,WW:LH,WH:LW,T:tf(Tl),C:tf(Cl),G:tf(Gl),L1:l1,L2:l2,total:l1+l2,R,pin:tf(pinL),bunkers,water,ph:r()*6,
-  slope:{x:Math.cos(sa)*sm,y:Math.sin(sa)*sm,a:sa},gd:Math.min(5,GD),gf:FRIC[tGR]*(1.18-.07*Math.min(5,GD)),und:Array.from({length:1+Math.min(5,GD)},()=>{const a=r()*6.283,d=r()*R*.8;return{x:tf(Gl).x+Math.cos(a)*d,y:tf(Gl).y+Math.sin(a)*d,s:3+r()*4,A:(r()<.5?-1:1)*(.5+r())*(.1+Math.min(5,GD)*.07)}}),wind:{x:Math.cos(wa)*ws,y:Math.sin(wa)*ws,a:wa,s:ws},par,no:1,fwAdd:TH.fw||0,halla,seaSide:TH.sea?(r()<.5?-1:1):0,cpSide:r()<.5?-1:1};
+  slope:{x:Math.cos(sa)*sm,y:Math.sin(sa)*sm,a:sa},gd:Math.min(5,GD),gf:FRIC[tGR]*(1.18-.07*Math.min(5,GD)),und:Array.from({length:1+Math.min(5,GD)},()=>{const a=r()*6.283,d=r()*R*.8;return{x:tf(Gl).x+Math.cos(a)*d,y:tf(Gl).y+Math.sin(a)*d,s:3+r()*4,A:(r()<.5?-1:1)*(.5+r())*(.07+Math.min(5,GD)*.045)}}),wind:{x:Math.cos(wa)*ws,y:Math.sin(wa)*ws,a:wa,s:ws},par,no:1,fwAdd:TH.fw||0,halla,seaSide:TH.sea?(r()<.5?-1:1):0,cpSide:r()<.5?-1:1};
  {const tees={};for(const[k,v]of Object.entries(TEES)){const sT=Math.max(0,HO.total*(1-v.f/TEES.black.f));tees[k]={...polyAt(sT),s:sT}}HO.tees=tees}
  if(!noRender)renderTerrain(r);
 }
@@ -589,6 +589,7 @@ function defaultAim(b=st.ball,ci=st.club,t=st.lie){const d=dist(b,HO.pin),rc=rea
  if(CLUBS[ci].putt||d<=rc+15)return Math.atan2(HO.pin.y-b.y,HO.pin.x-b.x);
  let best=null;for(let s=0;s<=HO.total;s++){const p=polyAt(s);if(Math.abs(dist(b,p)-rc)<2.5)best=p}
  return best?Math.atan2(best.y-b.y,best.x-b.x):Math.atan2(HO.pin.y-b.y,HO.pin.x-b.x)}
+function heightAt(x,y){const h=HO;let v=-(h.slope.x*x+h.slope.y*y);if(h.und)for(const u of h.und){const dx=x-u.x,dy=y-u.y;v+=u.A*u.s*Math.exp(-(dx*dx+dy*dy)/(2*u.s*u.s))}return v}
 function slopeAt(x,y){const h=HO;let sx=h.slope.x,sy=h.slope.y;if(h.und)for(const u of h.und){const dx=x-u.x,dy=y-u.y,q=Math.exp(-(dx*dx+dy*dy)/(2*u.s*u.s));sx+=u.A*dx/u.s*q;sy+=u.A*dy/u.s*q}return{x:sx,y:sy}}
 const GF=()=>HO.gf||FRIC[tGR];
 function puttMax(b=st.ball){const d=dist(b,HO.pin);return d<7?10:d<15?20:30}
@@ -599,7 +600,7 @@ function simPutt(x,y,a,pow,pm=puttMax()){const d=pm*pow/100,v0=Math.sqrt(2*GF()*
 function puttRec(){const b=st.ball,k=b.x.toFixed(2)+','+b.y.toFixed(2);if(st.rec&&st.rec.k===k)return st.rec;
  const d=dist(b,HO.pin),pow=clamp((d+.35)/puttMax()*100,3,110),a0=Math.atan2(HO.pin.y-b.y,HO.pin.x-b.x);let best={a:a0,v:99};
  for(let da=-.6;da<=.6;da+=.01){const r=simPutt(b.x,b.y,a0+da,pow);if(r.best<best.v-1e-4||(Math.abs(r.best-best.v)<1e-4&&Math.abs(da)<Math.abs(best.a-a0)))best={a:a0+da,v:r.best}}
- {const rr=mulberry32((hashStr(k)^HO.seed)>>>0),D=HO.gd||2;best.a+=(rr()-.5)*2*(.006+.008*D)*(dist(b,HO.pin)>3?1:.4);st.rec={k,a:best.a,pow:clamp(pow*(1+(rr()-.5)*2*(.02+.025*D)),3,110)}}return st.rec}
+ {const rr=mulberry32((hashStr(k)^HO.seed)>>>0),D=HO.gd||2;best.a+=(rr()-.5)*2*(.003+.004*D)*(dist(b,HO.pin)>3?1:.4);st.rec={k,a:best.a,pow:clamp(pow*(1+(rr()-.5)*2*(.012+.012*D)),3,110)}}return st.rec}
 function puttRecFor(b){const pm=puttMax(b),d=dist(b,HO.pin),pow=clamp((d+.35)/pm*100,3,110),a0=Math.atan2(HO.pin.y-b.y,HO.pin.x-b.x);let best={a:a0,v:99};
  for(let da=-.6;da<=.6;da+=.02){const r=simPutt(b.x,b.y,a0+da,pow,pm);if(r.best<best.v)best={a:a0+da,v:r.best}}return{a:best.a,pow,pm}}
 function newShot(){st.lie=terrainAt(st.ball.x,st.ball.y);st.club=autoClub();st.aim=defaultAim();st.aimTouched=false;
@@ -633,7 +634,7 @@ function shotPress(){ac();
 const SPINS=['기본','백스핀','탑스핀','드로우','페이드'];
 const ZONE=8;
 function launch(b,side,ci,lie,aim,pow,e,pm,sp=0){const c=CLUBS[ci];b.lipped=false;b.spinKeep=1;
- if(c.putt){const D=HO.gd||2,d=pm*pow/100*(1+gauss()*(.15+.025*D)),v0=Math.sqrt(2*GF()*Math.max(.05,d)),a=aim-e*.0025+gauss()*(.014+.004*D);b.vx=Math.cos(a)*v0;b.vy=Math.sin(a)*v0;b.vz=0;b.z=0;b.air=false;side.x=side.y=0}
+ if(c.putt){const D=HO.gd||2,d=pm*pow/100*(1+gauss()*(.1+.02*D)),v0=Math.sqrt(2*GF()*Math.max(.05,d)),a=aim-e*.0025+gauss()*(.009+.003*D);b.vx=Math.cos(a)*v0;b.vy=Math.sin(a)*v0;b.vz=0;b.z=0;b.air=false;side.x=side.y=0}
  else{const lf=lieF(ci,lie),ov=b.ov||null;b.ov=null;let carry=clubTot(ci,b)*CARRY[c.id]*Math.min(pow,100)/100*lf;if(Math.abs(e)>ZONE)carry*=1-Math.min(Math.abs(e),15)*.012;
   if(!b.noDisp){const pz=Math.max(0,(90-pow)/90);carry*=1+gauss()*(.08+pz*.14);aim+=gauss()*(.065+pz*.06);if(Math.random()<.25){carry*=.5+Math.random()*.35;aim+=gauss()*.06;b.mis=1}if(Math.random()<(c.l<20?.22:.1))b.slc=(Math.random()<.62?1:-1)*(3.5+Math.random()*3)}b.noDisp=false;
   if(ov&&ov.d)carry=Math.max(carry*.35,carry+ov.d);
@@ -1833,10 +1834,17 @@ function renderGolf(){
  ctx.setTransform(SS,0,0,SS,Math.round(sx)*SS,Math.round(sy)*SS);
  drawTerrain();
  const s=st.cam.s,b=st.ball,cup=w2s(HO.pin.x,HO.pin.y);
- if(s>=3){const ph=(st.time*.8)%1,sl=HO.slope,ux=Math.cos(sl.a),uy=Math.sin(sl.a);
-  for(let y=HO.G.y-HO.R*1.2;y<=HO.G.y+HO.R*1.2;y+=1.5)for(let x=HO.G.x-HO.R;x<=HO.G.x+HO.R;x+=1.5){
-   if(terrainAt(x,y)!==tGR)continue;const q=slopeAt(x,y),m=Math.hypot(q.x,q.y)||1e-6,vx=q.x/m,vy=q.y/m,k=Math.min(1.6,m*1.8);const p=w2s(x+vx*ph*k,y+vy*ph*k);if(p.x<0||p.y<0||p.x>W||p.y>H)continue;
-   const al=Math.min(.85,.25+m*.9);px(p.x,p.y,1,1,`rgba(255,255,255,${al})`);px(p.x-vx*2,p.y-vy*2,1,1,`rgba(255,255,255,${al*.45})`)}}
+ if(s>=3){const G=HO.G,Rr=HO.R*1.25,st1=Math.max(.5,2.2/s);
+  if(!HO.hr){let lo=1e9,hi=-1e9;for(let y=G.y-Rr;y<=G.y+Rr;y+=1)for(let x=G.x-Rr;x<=G.x+Rr;x+=1){if(terrainAt(x,y)!==tGR)continue;const h=heightAt(x,y);lo=Math.min(lo,h);hi=Math.max(hi,h)}HO.hr={lo,hi:Math.max(hi,lo+.01)}}
+  const {lo,hi}=HO.hr,band=(hi-lo)/7,cw=Math.ceil(st1*s)+1;
+  for(let y=G.y-Rr;y<=G.y+Rr;y+=st1)for(let x=G.x-Rr;x<=G.x+Rr;x+=st1){if(terrainAt(x,y)!==tGR)continue;const h=heightAt(x,y),f=(h-lo)/(hi-lo),p=w2s(x,y);if(p.x<-cw||p.y<-cw||p.x>W||p.y>H)continue;
+   ctx.fillStyle=f>.5?`rgba(255,255,210,${(f-.5)*.5})`:`rgba(0,40,20,${(.5-f)*.55})`;ctx.fillRect(Math.round(p.x),Math.round(p.y),cw,cw);
+   const hb=heightAt(x+st1,y),hc=heightAt(x,y+st1);if(Math.floor((h-lo)/band)!==Math.floor((hb-lo)/band)||Math.floor((h-lo)/band)!==Math.floor((hc-lo)/band))px(p.x,p.y,Math.max(1,cw-1),Math.max(1,cw-1),'rgba(255,255,255,.28)')}
+  const gs=s>=8?2:3,ph=(st.time*.7)%1;
+  for(let y=G.y-Rr;y<=G.y+Rr;y+=gs)for(let x=G.x-Rr;x<=G.x+Rr;x+=gs){if(terrainAt(x,y)!==tGR)continue;const q=slopeAt(x,y),m=Math.hypot(q.x,q.y);if(m<.02)continue;const vx=q.x/m,vy=q.y/m,p=w2s(x,y);if(p.x<0||p.y<0||p.x>W||p.y>H)continue;
+   const L=Math.min(12,4+m*18),col=m<.18?'#d8ffd0':m<.38?'#ffe040':'#ff7840',n=Math.ceil(L/2);
+   for(let k=0;k<=n;k++){const t=k/n,xx=p.x+vx*L*t,yy=p.y+vy*L*t;px(xx,yy,1,1,k===Math.floor(ph*(n+1))?'#fff':col)}
+   const hx=p.x+vx*L,hy=p.y+vy*L;px(hx-vy*2-vx*2,hy+vx*2-vy*2,1,1,col);px(hx+vy*2-vx*2,hy-vx*2-vy*2,1,1,col)}}
  if(s>=5){const cr=Math.max(2,Math.round(s*.3));circ(ctx,Math.round(cup.x),Math.round(cup.y),cr,'#101010');px(cup.x-cr+1,cup.y-cr,cr*2-2,1,'#303030')}else{px(cup.x-2,cup.y-1,4,2,'#101010');px(cup.x-1,cup.y-2,2,1,'#303030')}
  if(st.spTee){const q=w2s(st.spTee.x,st.spTee.y),bl=Math.floor(st.time*4)%2;px(q.x-5,q.y-2,4,3,'#000');px(q.x+2,q.y-2,4,3,'#000');px(q.x-4,q.y-1,2,1,bl?'#ffe040':'#fff');px(q.x+3,q.y-1,2,1,bl?'#ffe040':'#fff');
   ctx.font='9px Galmuri11, monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#000';ctx.fillText('특설티',q.x+1,q.y-9);ctx.fillStyle='#ffe040';ctx.fillText('특설티',q.x,q.y-10)}
@@ -1846,7 +1854,7 @@ function renderGolf(){
   for(let i=1;i<n;i++){if((i+Math.floor(st.time*8))%3===0)continue;const q=i/n,wq=w2s(b.x+Math.cos(st.aim)*rc*q+lx*so*q*q,b.y+Math.sin(st.aim)*rc*q+ly*so*q*q);px(wq.x,wq.y,1,1,isPutt()?'#fff':'#ffe860')}
   if(!isPutt()){const er=Math.max(3,rc*.05*s);ctx.strokeStyle=blink?'#ffe860':'#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(Math.round(tp.x)+.5,Math.round(tp.y)+.5,er,0,Math.PI*2);ctx.stroke();px(tp.x-3,tp.y,7,1,'#fff');px(tp.x,tp.y-3,1,7,'#fff')}
   else{const rc=puttRec(),pw=st.mode==='gauge'&&st.gauge.ph===2?st.gauge.pow:rc.pow,sim=simPutt(b.x,b.y,st.aim,pw);
-   const showN=Math.ceil(sim.pts.length*(.55-.07*(HO.gd||2)));sim.pts.slice(0,showN).forEach((q,i)=>{if((i+Math.floor(st.time*10))%3===0)return;const w=w2s(q.x,q.y);px(w.x-1,w.y-1,2,2,'rgba(255,255,255,'+(1-i/showN*.7)+')')});
+   const showN=Math.ceil(sim.pts.length*(.85-.08*(HO.gd||2)));sim.pts.slice(0,showN).forEach((q,i)=>{if((i+Math.floor(st.time*10))%3===0)return;const w=w2s(q.x,q.y);px(w.x-1,w.y-1,2,2,'rgba(255,255,255,'+(1-i/showN*.7)+')')});
    const dd=dist(b,HO.pin),rt=w2s(b.x+Math.cos(rc.a)*dd,b.y+Math.sin(rc.a)*dd);ctx.strokeStyle=blink?'#80e0ff':'#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(Math.round(rt.x)+.5,Math.round(rt.y)+.5,6,0,7);ctx.stroke();
    ctx.font='9px Galmuri11, monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#000';ctx.fillText('캐디 라인',rt.x+1,rt.y-12);ctx.fillStyle='#80e0ff';ctx.fillText('캐디 라인',rt.x,rt.y-13);
    const ok=Math.abs(((st.aim-rc.a+Math.PI*3)%(Math.PI*2))-Math.PI)<.015;if(ok){ctx.fillStyle='#000';ctx.fillText('라인 OK!',bp.x+1,bp.y+13);ctx.fillStyle='#ffe040';ctx.fillText('라인 OK!',bp.x,bp.y+12)}}
@@ -1889,7 +1897,7 @@ function hud(){
  $('#clubDist').textContent=c.putt?`최대 ${puttMax()}m`:`${Math.round(clubTot(st.club,st.ball)*lf)}m${lf<1?` (라이 ${Math.round(lf*100)}%)`:''}`;
  $('#pinDist').textContent=d<20?d.toFixed(1):Math.round(d);$('#lie').textContent=TNAME[st.lie];
  $('#hudL').innerHTML=`${esc(dn(st.course.name))}<br><b>HOLE ${HO.no}</b> PAR ${HO.par} · ${holeLen()}m · HCP ${HO.hcp}<br>${esc(LOOK.name)} · <b>${st.strokes}</b>타 · 누적 <b>${fmtPar(toPar(st.card))}</b>`+(NET.room?`<br><span style="font-size:11px;color:#80e0ff">접속 ${whoList().length}명 · ${whoList().filter(w=>!w.me).slice(0,3).map(w=>esc(w.nm)).join(', ')}</span>`:'');
- const GDs=HO.gd||2,gTxt=`그린 ${'★'.repeat(GDs)}${'☆'.repeat(5-GDs)}<br><small>${GDs>=4?'빠르고 굴곡 심함':GDs>=3?'보통 빠르기':'느리고 완만'}</small><br><small style="color:#80e0ff">바람 영향 없음</small>`;
+ const GDs=HO.gd||2,gTxt=`그린 ${'★'.repeat(GDs)}${'☆'.repeat(5-GDs)}<br><small>${GDs>=4?'빠르고 굴곡 심함':GDs>=3?'보통 빠르기':'느리고 완만'}</small><br><small style="color:#80e0ff">바람 영향 없음</small><br><small>밝은 곳=높음 · 어두운 곳=낮음<br>화살표=굴러가는 방향<br><span style="color:#d8ffd0">■</span>완만 <span style="color:#ffe040">■</span>보통 <span style="color:#ff7840">■</span>급함</small>`;
  $('#hudR').innerHTML=(puttView()?gTxt:`바람<br><br><br>${HO.wind.s.toFixed(1)}m/s`)+(st.group&&st.mode==='aim'&&st.shotClock<=10?`<br><b style="color:#ff8070">샷 ${Math.ceil(st.shotClock)}초</b>`:'')+(st.group?`<br><small>홀 ${Math.max(0,Math.ceil(HO.par*60-st.holeT))}초</small>`:'')+(HO.halla!=null&&puttView()?`<br><small style="color:#80e0ff">한라산 ${'→↘↓↙←↖↑↗'[Math.round(((HO.halla%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI/4))%8]}<br>브레이크 반대쪽</small>`:'');
  $('#shotBtn').textContent=st.mode==='gauge'?(st.gauge.ph===1?'파워!':'임팩트!'):isPutt()?'퍼팅':'SHOT!';
 }
@@ -1947,7 +1955,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='3.2';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='3.3';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
