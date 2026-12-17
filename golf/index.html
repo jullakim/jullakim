@@ -187,7 +187,7 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
 <div id="create" class="overlay">
  <div class="panel">
   <div class="title">나이스샷!<br>건백이!</div>
-  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v2.9</b></div>
+  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v3.0</b></div>
   <canvas id="pv" class="pv" width="72" height="44"></canvas>
   <div class="seg" id="acTabs"><button class="btn on" data-ac="in">로그인</button><button class="btn" data-ac="up">새 캐릭터 등록</button></div>
   <div class="acUp"><div class="lbl">성별</div>
@@ -631,7 +631,7 @@ function shotPress(){ac();
  if(st.mode!=='gauge')return;const g=st.gauge;
  if(g.ph===1){g.pow=Math.max(2,Math.min(g.v,110));g.ph=2;g.d=-1;g.t=0;SFX.set()}else if(g.ph===2)strike(g.v)}
 const SPINS=['기본','백스핀','탑스핀','드로우','페이드'];
-const ZONE=5.5;
+const ZONE=8;
 function launch(b,side,ci,lie,aim,pow,e,pm,sp=0){const c=CLUBS[ci];b.lipped=false;b.spinKeep=1;
  if(c.putt){const D=HO.gd||2,d=pm*pow/100*(1+gauss()*(.15+.025*D)),v0=Math.sqrt(2*GF()*Math.max(.05,d)),a=aim-e*.0025+gauss()*(.014+.004*D);b.vx=Math.cos(a)*v0;b.vy=Math.sin(a)*v0;b.vz=0;b.z=0;b.air=false;side.x=side.y=0}
  else{const lf=lieF(ci,lie),ov=b.ov||null;b.ov=null;let carry=clubTot(ci,b)*CARRY[c.id]*Math.min(pow,100)/100*lf;if(Math.abs(e)>ZONE)carry*=1-Math.min(Math.abs(e),15)*.012;
@@ -653,7 +653,7 @@ function strike(acc){
   else if(r<.14){st.mode='aim';st.pose='finish';st.gauge={ph:0,v:0,pow:0};popup('헛스윙! 다시 치세요 (+1타)','bad',1800);SFX.miss&&SFX.miss();later(1,()=>{if(st.mode==='aim')st.pose='address'});hud();return}
   else{const dd=(10+Math.random()*40)*(Math.random()<.5?-1:1);st.ball.ov={d:dd};later(.6,()=>popup(dd>0?`오버스윙 · 정타! +${Math.round(dd)}m`:`오버스윙 · 덜 맞음 ${Math.round(dd)}m`,dd>0?'good small':'bad small',1600))}
   e+=(Math.random()-.5)*(g.pow-100)*.8}
- e=clamp(e,-15,15);if(Math.abs(e)<=(c.putt?5:ZONE))e=0;st.shotE=e;
+ e=clamp(e,-15,15);if(Math.abs(e)<=(c.putt?7:ZONE))e=0;st.shotE=e;
  launch(st.ball,st.side,st.club,st.lie,st.aim,g.pow,e,pm,c.putt?0:st.spin);
  if(c.putt){st.pose='impact';later(.25,()=>{if(st.pose==='impact')st.pose='address'});SFX.putt();st.hitstop=1}
  else{st.pose='impact';later(.1,()=>{if(st.pose==='impact')st.pose='finish'});st.hitstop=3;SFX.hit();if(c.id==='DR'&&Math.abs(e)<=ZONE)st.shake=4}
@@ -694,7 +694,7 @@ function simRound(P0){const pr=Object.assign({pE:4,pI:97,eS:6,putP:5,putE:5,fem:
   while(!done&&n<hd.par*2){const lie=terrainAt(b.x,b.y),d=dist(b,HO.pin);
    if(lie===tGR&&d<=1.5){n++;putts++;break}
    const ci=autoClub(b,lie),c=CLUBS[ci],prev={x:b.x,y:b.y};n++;let pow,e,aim;
-   if(c.putt){putts++;st.ball=b;st.lie=lie;st.rec=null;const rc=puttRec();aim=rc.a;pow=clamp(rc.pow*(1+gauss()*pr.putP/100),2,110);e=gauss()*pr.putE;if(Math.abs(e)<=5)e=0;b.noDisp=true;launch(b,side,ci,lie,aim,pow,e,puttMax(b))}
+   if(c.putt){putts++;st.ball=b;st.lie=lie;st.rec=null;const rc=puttRec();aim=rc.a;pow=clamp(rc.pow*(1+gauss()*pr.putP/100),2,110);e=gauss()*pr.putE;if(Math.abs(e)<=7)e=0;b.noDisp=true;launch(b,side,ci,lie,aim,pow,e,puttMax(b))}
    else{const rc=reach(ci,b,lie);const want=d>=rc?pr.pI:clamp(d/rc*100,8,100);pow=want+gauss()*pr.pE;e=clamp(gauss()*pr.eS,-15,15);aim=defaultAim(b,ci,lie);
     if(pow>100){const r=Math.random();if(r<.05)b.ov={shank:(Math.random()<.5?-1:1)*.95};else if(r<.14){continue}else b.ov={d:(10+Math.random()*40)*(Math.random()<.5?-1:1)};e+=(Math.random()-.5)*(pow-100)*.8}
     e=clamp(e,-15,15);if(Math.abs(e)<=ZONE)e=0;launch(b,side,ci,lie,aim,pow,e,0)}
@@ -1947,7 +1947,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='2.9';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='3.0';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
