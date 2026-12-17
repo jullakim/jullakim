@@ -187,7 +187,7 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
 <div id="create" class="overlay">
  <div class="panel">
   <div class="title">나이스샷!<br>건백이!</div>
-  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v2.8</b></div>
+  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v2.9</b></div>
   <canvas id="pv" class="pv" width="72" height="44"></canvas>
   <div class="seg" id="acTabs"><button class="btn on" data-ac="in">로그인</button><button class="btn" data-ac="up">새 캐릭터 등록</button></div>
   <div class="acUp"><div class="lbl">성별</div>
@@ -1173,7 +1173,7 @@ function bathPerson(x,y,L,t,flip,back){const w=inTub(x,y),B={...L,sleeve:'long',
  ctx.save();ctx.beginPath();ctx.rect(0,0,W,Math.round(y+offY-17));ctx.clip();person(x,y,B,{pose:'walk',t:-1,flip,back});ctx.restore();
  rr(x-8,y-17,16,1,'#e8f8ff');const ph=Math.floor(st.time*3)%2;rr(x-10-ph,y-16,4,1,'#bfe8fa');rr(x+7+ph,y-16,4,1,'#bfe8fa');
  rr(x-6,y-34,12,3,'#f4f4f4');rr(x-4,y-35,8,1,'#f4f4f4')}
-function bathHot(){const fem=scene==='bathF';return[{x:22,y:180,label:'락커룸',fn:()=>goScene(fem?'lockerF':'locker',{x:372,y:158})},
+function bathHot(){const fem=scene==='bathF';return[{x:22,y:180,label:'락커룸',fn:()=>goScene(fem?'lockerF':'locker',{x:450,y:158})},
  ...[0,1,2].map(i=>({x:58+i*30,y:158,label:`샤워부스 ${i+1}`,fn:()=>{if(BOOTH[i]&&st.time<BOOTH[i])return say('사용 중이네…');BOOTH[i]=st.time+6;P.visible=false;SFX.splash();later(5.5,()=>{P.visible=true;say('개인 샤워실 최고! 개운하다~')})}})),{x:265,y:164,label:'탕 입장',fn:()=>{P.tx=265;P.ty=186;P.pending=()=>say(['아~ 시원하다!','오늘 18홀 피로가 싹','뜨끈하다~'][Math.floor(Math.random()*3)])}},
  {x:388,y:160,label:'구경',fn:()=>say(fem?'조각 미남이네…':'조각 미녀네…')},{x:268,y:156,label:'경치',fn:()=>say('통창 너머로 18홀이 한눈에…')}]}
 function statue(x,y,fem){const S='#b8b4ac',D='#8a867e',H='#d4d0c8';
@@ -1397,9 +1397,9 @@ let scene='front',sceneT=0,intro=null,lockerOpen=0,curtain=0,keyFx=0,scCamX=0;
 const SCN={
  front:{w:480,top:'#78b8f8',floor:'#c8bea4',y0:162,y1:208},
  lobby:{w:700,top:'#5a3a28',floor:'#9a6a44',y0:140,y1:208},
- locker:{w:400,top:'#3a4858',floor:'#8a96a2',y0:146,y1:208},
+ locker:{w:480,top:'#3a4858',floor:'#8a96a2',y0:146,y1:208},
  rest:{w:480,top:'#3a2418',floor:'#b07c4c',y0:120,y1:208},
- lockerF:{w:400,top:'#584050',floor:'#a2949c',y0:146,y1:208},
+ lockerF:{w:480,top:'#584050',floor:'#a2949c',y0:146,y1:208},
  bathM:{w:400,top:'#5a7890',floor:'#c8d8e0',y0:150,y1:208},
  bathF:{w:400,top:'#906878',floor:'#e0d0d8',y0:150,y1:208},
  wc:{w:400,top:'#3a4048',floor:'#c8ccd0',y0:150,y1:208}
@@ -1429,10 +1429,10 @@ function hotspots(){
  if(scene==='bathM'||scene==='bathF')return bathHot();
  const i=FLAGS.locker%8,fem=scene==='lockerF';
  return[
-  {x:380,y:152,label:fem?'여탕':'남탕',fn:()=>goScene(fem?'bathF':'bathM',{x:34,y:186})},
-  {x:70+i*31+15,y:152,label:`${FLAGS.locker}번`,fn:openLocker},
+  {x:450,y:152,label:fem?'여탕':'남탕',fn:()=>goScene(fem?'bathF':'bathM',{x:34,y:186})},
+  {x:LX(i)+15,y:152,label:`${FLAGS.locker}번`,fn:openLocker},
   {x:22,y:160,label:'로비',fn:()=>goScene('lobby',{x:fem?380:310,y:156})},
-  {x:49,y:154,label:'꾸미기',fn:()=>openLooks(false)}];
+  {x:230,y:152,label:'파우더룸',fn:()=>openLooks(false)}];
 }
 function nearHot(){let best=null,bd=26;for(const h of hotspots()){const d=Math.hypot(h.x-P.x,(h.y-P.y)*1.4);if(d<bd){bd=d;best=h}}return best}
 function goScene(n,pos){if(st.fadeDir)return;st.fadeDir=1;SFX.door();st.fadeCb=()=>{scene=n;P.x=pos.x;P.y=pos.y;P.tx=null;P.pending=null;sceneT=0}}
@@ -1513,22 +1513,25 @@ function drawLobby(t){
  rr(10,60,40,78,'#5a3a24');rr(14,64,32,70,'#a8d0e0');rr(24,76,12,4,'#f8d860');rr(28,80,4,8,'#f8d860');rr(22,100,16,4,'#f8d860');rr(28,104,4,8,'#f8d860');
  txt('◀ 정문',26,206,'#fff',9);
 }
+const LX=i=>i<4?70+i*31:270+(i-4)*31;
 function drawLocker(t){
  const S=SCN.locker,fem=scene==='lockerF';
  rr(0,-offY,S.w,offY+20,fem?'#584050':'#3a4858');rr(0,20,S.w,126,fem?'#e8d4dc':'#c8d0d8');rr(0,140,S.w,6,'#9aa4ae');
  rr(0,146,S.w,70,'#8a96a2');for(let x=0;x<S.w;x+=16)rr(x,146,1,70,'#7a8692');for(let y=146;y<216;y+=16)rr(0,y,S.w,1,'#7a8692');
  const mi=FLAGS.locker%8,base=FLAGS.locker-mi,bl=Math.floor(t*4)%2,LW=30;
- rr(40,70,18,30,'#9aa4ae');rr(42,72,14,26,'#e8f6ff');rr(43,73,4,10,'#fff');rr(38,100,22,3,'#c8d0d8');
- for(let i=0;i<8;i++){const x=70+i*31,me=i===mi;
+ {const px=200,pc=fem?'#f4d8e4':'#dfe8f0';rr(px,30,60,116,'#2a3440');rr(px+2,32,56,114,pc);rr(px,22,60,10,'#2a3440');txt('파우더룸',px+30,27,fem?'#ffb0d0':'#a8d0ff',8);
+  rr(px+10,40,40,46,'#c8a860');rr(px+12,42,36,42,'#e8f6ff');rr(px+14,44,8,16,'#fff');for(let k=0;k<5;k++){rr(px+8,44+k*9,3,3,'#fff4c0');rr(px+49,44+k*9,3,3,'#fff4c0')}
+  rr(px+6,94,48,6,'#8a6a48');rr(px+6,100,48,20,'#7a5a38');rr(px+12,90,4,4,'#f070a0');rr(px+20,89,3,5,'#40a0e0');rr(px+40,90,6,4,'#f0c040');rr(px+26,122,10,4,'#c83a6a');rr(px+28,126,2,14,'#8a6a48');rr(px+32,126,2,14,'#8a6a48')}
+ for(let i=0;i<8;i++){const x=LX(i),me=i===mi;
   rr(x,34,LW,104,'#2a3440');
   if(me&&lockerOpen){rr(x+1,35,LW-2,102,'#1a2028');rr(x+2,60,LW-4,2,'#8a96a2');if(!FLAGS.changed){rr(x+5,62,6,30,'#e03030');rr(x+13,62,6,30,'#f4f4f4')}else{rr(x+5,62,8,30,'#6a7a90');rr(x+8,110,14,12,'#a0602c')}rr(x+LW-1,35,8,102,'#7898b6')}
   else{rr(x+1,35,LW-2,102,'#5a7896');rr(x+LW-4,35,2,102,'#4a6886');for(let v=0;v<5;v++)rr(x+6,42+v*3,LW-12,1,'#3a5876');rr(x+LW-7,84,2,8,'#c8d0d8');txt(String(base+i),x+LW/2,60,me?'#ffe040':'#e8f0f8',8)}
   if(me&&!lockerOpen&&bl){rr(x-1,33,LW+2,1,'#ffe040');rr(x-1,138,LW+2,1,'#ffe040');rr(x-1,33,1,106,'#ffe040');rr(x+LW,33,1,106,'#ffe040')}}
- rr(80,184,220,5,'#a8784a');rr(90,189,4,10,'#6a4a30');rr(292,189,4,10,'#6a4a30');
+ rr(76,184,112,5,'#a8784a');rr(84,189,4,10,'#6a4a30');rr(178,189,4,10,'#6a4a30');rr(272,184,112,5,'#a8784a');rr(280,189,4,10,'#6a4a30');rr(374,189,4,10,'#6a4a30');
  rr(4,60,34,86,'#6a4a30');rr(8,64,26,36,'#7a5a3c');txt('LOBBY',21,54,'#2a3440',8);
- rr(366,40,28,12,'#2a3440');txt(fem?'♨ 여탕':'♨ 남탕',380,46,fem?'#ffb0d0':'#a8d0ff',8);rr(366,54,28,92,fem?'#9a3e66':'#3e5e94');rr(369,58,22,40,'#d8eef8');rr(369,58,22,2,'#fff');rr(387,100,2,6,'#e8c040');
- for(let i=0;i<3;i++){const ph=(t*.7+i/3)%1;rr(372+i*7,52-ph*12,3,2,`rgba(255,255,255,${.5*(1-ph)})`)}
- txt(fem?'여자 락커룸':'남자 락커룸',200,26,fem?'#7a2e50':'#2e4a78',9);
+ rr(436,40,28,12,'#2a3440');txt(fem?'♨ 여탕':'♨ 남탕',450,46,fem?'#ffb0d0':'#a8d0ff',8);rr(436,54,28,92,fem?'#9a3e66':'#3e5e94');rr(439,58,22,40,'#d8eef8');rr(439,58,22,2,'#fff');rr(457,100,2,6,'#e8c040');
+ for(let i=0;i<3;i++){const ph=(t*.7+i/3)%1;rr(442+i*7,52-ph*12,3,2,`rgba(255,255,255,${.5*(1-ph)})`)}
+ txt(fem?'여자 락커룸':'남자 락커룸',130,26,fem?'#7a2e50':'#2e4a78',9);
 }
 
 /* ===== 레스토랑 엘도라도 ===== */
@@ -1944,7 +1947,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='2.8';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='2.9';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
