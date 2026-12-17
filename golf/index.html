@@ -187,7 +187,7 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
 <div id="create" class="overlay">
  <div class="panel">
   <div class="title">나이스샷!<br>건백이!</div>
-  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v2.6</b></div>
+  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v2.7</b></div>
   <canvas id="pv" class="pv" width="72" height="44"></canvas>
   <div class="seg" id="acTabs"><button class="btn on" data-ac="in">로그인</button><button class="btn" data-ac="up">새 캐릭터 등록</button></div>
   <div class="acUp"><div class="lbl">성별</div>
@@ -479,9 +479,9 @@ const LOOK={gender:'M',name:'건백이',skin:'#f8c098',hairM:'#2a1a12',hairF:'#6
  shirt:'#e03030',sleeve:'short',bottom:'pants',pants:'#f4f4f4',capType:'cap',cap:'#2040a0',glove:'#fafafa',shoes:'#f4f4f4'};
 const CASUAL={shirt:'#6a7a90',sleeve:'long',bottom:'pants',pants:'#34508a',capType:'none',glove:null,shoes:'#3a3a44'};
 const STAFF={gender:'M',skin:'#f0b890',hairM:'#2a1a12',hairF:'#2a1a12',shirt:'#1e6a3a',sleeve:'short',bottom:'pants',pants:'#2a2a34',capType:'cap',cap:'#1e6a3a',glove:null,shoes:'#202028'};
-const FRONTDESK={...STAFF,gender:'F',shirt:'#f4f4f4',pants:'#1e3a6a',bottom:'skirt',capType:'none',hairF:'#3a2018'};
+const FRONTDESK={...STAFF,gender:'F',skin:'#fde0cc',shirt:'#f8f8f8',pants:'#e05a8a',bottom:'mini',capType:'none',hairF:'#6a3418',hs:'twin',eye:'big',ribbon:'#ff5a9a'};
 const VISITOR={gender:'M',skin:'#e8a878',hairM:'#5a3a20',hairF:'#5a3a20',shirt:'#f0c020',sleeve:'short',bottom:'shorts',pants:'#2a2a3a',capType:'visor',cap:'#f8f8f8',glove:'#fafafa',shoes:'#f4f4f4'};
-const HAIR_M=[['short','기본'],['two','투블럭'],['perm','파마'],['long','장발'],['buzz','짧게 민 머리']],HAIR_F=[['long','긴 생머리'],['wave','웨이브'],['pony','포니테일'],['bob','단발'],['bun','똥머리']];
+const HAIR_M=[['short','기본'],['two','투블럭'],['perm','파마'],['long','장발'],['buzz','짧게 민 머리']],HAIR_F=[['long','긴 생머리'],['wave','웨이브'],['pony','포니테일'],['twin','양갈래'],['bob','단발'],['bun','똥머리']];
 const EYES=[['basic','기본 눈'],['smile','웃는 눈'],['cry','우는 눈'],['sharp','날카로운 눈'],['surprise','놀란 눈'],['big','큰 눈']];
 const HAIRCOL=['#1a1014','#2a1a12','#5a3418','#8a4a20','#b07030','#d8b060','#8a2a2a','#5a5a68'];
 const OUTFIT_M=[['casual','캐주얼'],['suit','정장'],['track','츄리닝']],OUTFIT_F=[['casual','캐주얼'],['suit','정장'],['track','츄리닝'],['mini','미니스커트'],['dress','원피스']];
@@ -501,6 +501,7 @@ function drawGolfer(g,fx,fy,pose,t,flip,L,bag,back){
  const hd=pose==='sad'?1:0;
  let la=0,lb=0;if(pose==='walk'&&t>=0){la=t%2?-1:0;lb=t%2?0:-1}
  g.fillStyle='rgba(0,0,0,.3)';g.fillRect(ox+4,oy+31,16,2);
+ if(hs==='twin'){const tw=(x)=>{RO(x,4+(pose==='walk'&&t>=0?t%2:0),3,9,HA);R(x+1,5,1,7,shade(HA,1.3));RO(x,12,2,3,HA)};tw(1);tw(20)}
  if(LH&&!back){R(3,4,4,17,OUT);R(17,4,4,17,OUT);R(4,4,3,16,HA);R(17,4,3,16,HA);R(4,6,1,13,shade(HA,1.3));if(hs==='wave')for(let k=0;k<5;k++){R(k%2?3:5,7+k*3,1,2,shade(HA,1.35));R(k%2?19:17,7+k*3,1,2,shade(HA,1.35))}}
  RO(6,30+la,5,2,SHO);RO(13,30+lb,5,2,SHO);R(6,31+la,5,1,shade(SHO,.6));R(13,31+lb,5,1,shade(SHO,.6));
  const bt=L.bottom;
@@ -536,12 +537,14 @@ function drawGolfer(g,fx,fy,pose,t,flip,L,bag,back){
   R(6,1+y0,12,11,HA);R(16,3+y0,2,8,shade(HA,.75));R(4,7+y0,1,2,SK);R(19,7+y0,1,2,SK);
   if(ct2==='cap'){R(6,1+y0,12,4,CAP);R(6,4+y0,12,1,CAPD);R(10,5+y0,4,1,CAPD)}
   else if(ct2==='visor')R(6,3+y0,12,1,CAP);
+  if(hs==='twin'){const rb=L.ribbon||'#ff5a9a';R(3,3+y0,3,2,rb);R(18,3+y0,3,2,rb)}
   if(LH)R(5,8+y0,14,13,HA);else if(fem&&hs==='pony')RO(10,9+y0,4,5,HA);else if(hs==='bob')R(5,6+y0,14,6,HA);else if(hs==='long')R(5,6+y0,14,8,HA);else if(hs==='perm')R(5,0+y0,14,6,HA);
   if(hs==='bun'&&ct2!=='cap')RO(9,-3+y0,6,4,HA);
   if(pose==='sad')R(18,6+y0,1,2,'#a8e0ff');
  }else{
   R(6,1+y0,12,11,SK);R(16,6+y0,2,6,SKD);
   if(LH){R(5,3+y0,2,10,HA);R(17,3+y0,2,10,HA)}else if(fem&&hs==='pony'){R(5,4+y0,3,8,HA);R(16,4+y0,3,8,HA);RO(19,3+y0,3,6,HA);R(20,4+y0,1,4,shade(HA,1.3))}
+  else if(hs==='twin'){R(5,3+y0,2,6,HA);R(17,3+y0,2,6,HA);const rb=L.ribbon||'#ff5a9a';R(3,3+y0,3,2,rb);R(18,3+y0,3,2,rb);R(4,2+y0,1,1,rb);R(19,2+y0,1,1,rb)}
   else if(hs==='bob'){R(5,3+y0,3,9,HA);R(16,3+y0,3,9,HA)}else if(hs==='bun'){R(5,4+y0,2,5,HA);R(17,4+y0,2,5,HA)}else if(hs==='long'){R(5,3+y0,2,10,HA);R(17,3+y0,2,10,HA)}
   else if(hs==='two'){R(6,4+y0,2,3,shade(HA,1.7));R(16,4+y0,2,3,shade(HA,1.7))}else if(hs==='buzz'){}else if(hs==='perm'){R(5,3+y0,2,6,HA);R(17,3+y0,2,6,HA)}
   else{R(6,4+y0,2,4,HA);R(16,4+y0,2,4,HA)}
@@ -969,7 +972,7 @@ const NET={room:null,grp:null,code:null,peers:[],gpeers:[],host:false,lastP:'',l
 const HEX=/^#[0-9a-fA-F]{6}$/,ONE=(v,l,d)=>l.includes(v)?v:d,HC=(v,d)=>typeof v==='string'&&HEX.test(v)?v:d;
 function compactLook(L){return{g:L.gender,sk:L.skin,hm:L.hairM,hf:L.hairF,sh:L.shirt,sl:L.sleeve,bt:L.bottom,pa:L.pants,ct:L.capType,cp:L.cap,gl:L.glove||'',so:L.shoes,bg:L.bagC||'',ba:L.ball||'',hs:L.hs||'',ey:L.eye||'',su:L.suit?1:0,tr:L.track?1:0}}
 function cleanLook(o){o=o&&typeof o==='object'?o:{};return{gender:ONE(o.g,['M','F'],'M'),skin:HC(o.sk,'#f8c098'),hairM:HC(o.hm,'#2a1a12'),hairF:HC(o.hf,'#6a3418'),shirt:HC(o.sh,'#f0c020'),sleeve:ONE(o.sl,['short','long'],'short'),
- bottom:ONE(o.bt,['pants','shorts','skirt','culotte','mini','dress'],'pants'),pants:HC(o.pa,'#2a2a3a'),capType:ONE(o.ct,['cap','visor','none'],'cap'),cap:HC(o.cp,'#f8f8f8'),glove:HC(o.gl,null),shoes:HC(o.so,'#f4f4f4'),bagC:HC(o.bg,undefined),ball:HC(o.ba,'#ffffff'),hs:ONE(o.hs,['short','two','perm','long','buzz','wave','pony','bob','bun'],undefined),eye:ONE(o.ey,['basic','big','smile','sharp','cry','surprise'],undefined),suit:o.su===1?1:0,track:o.tr===1?1:0}}
+ bottom:ONE(o.bt,['pants','shorts','skirt','culotte','mini','dress'],'pants'),pants:HC(o.pa,'#2a2a3a'),capType:ONE(o.ct,['cap','visor','none'],'cap'),cap:HC(o.cp,'#f8f8f8'),glove:HC(o.gl,null),shoes:HC(o.so,'#f4f4f4'),bagC:HC(o.bg,undefined),ball:HC(o.ba,'#ffffff'),hs:ONE(o.hs,['short','two','perm','long','buzz','wave','pony','bob','bun','twin'],undefined),eye:ONE(o.ey,['basic','big','smile','sharp','cry','surprise'],undefined),suit:o.su===1?1:0,track:o.tr===1?1:0}}
 const cleanName=v=>String(v||'골퍼').replace(/[^가-힣a-zA-Z0-9]/g,'').slice(0,10)||'골퍼';
 const NETCOL=['#40c0ff','#ff80c0','#ffb040'];
 /* 공개 중계 서버(MQTT) — 웹사이트 버전에서 로그인 없이 링크만으로 만나기 */
@@ -1424,12 +1427,15 @@ function talk(name,text,btns){
  $('#dlgText').style.whiteSpace='pre-line';
 }
 function closeDlg(){dlgOpen=false;clearInterval(talk.iv);$('#dlg').classList.add('hidden')}
+function mimi(m,d=2.6){window.__mimiM=m;window.__mimiT=st.time+d}
 function checkin(){
- if(FLAGS.checked)return talk('프런트',`${LOOK.name}님 락커는 ${FLAGS.locker}번이에요. 즐거운 라운드 되세요!`);
- talk('프런트','어서 오세요! 체크인 도와드릴게요.',[{t:'체크인',fn:()=>{
-  FLAGS.checked=true;FLAGS.locker=100+Math.floor(Math.random()*300);keyFx=2;SFX.key();
+ const N='프런트 · 미미';
+ if(FLAGS.checked){mimi('화이팅이에요~♡');return talk(N,`${LOOK.name}님 락커는 ${FLAGS.locker}번이에요! 오늘 버디 꼭 하세요~ ♡`,[{t:'고마워요!'},{t:'미미 씨는 골프 쳐요?',fn:()=>{mimi('헤헤');talk(N,'저는 아직 골린이예요… 퍼팅 연습장에서 몰래 연습해요 ㅎㅎ 나중에 가르쳐 주실래요?',[{t:'물론이죠!',fn:()=>mimi('약속이에요~!')},{t:'저도 백돌이예요 ㅋㅋ',fn:()=>mimi('동지다~!')}])}}])}
+ mimi('어서 오세요~!');
+ talk(N,'어서 오세요~! 건백이 골프클럽 프런트 미미예요 ♡ 체크인 도와드릴게요!',[{t:'체크인',fn:()=>{
+  FLAGS.checked=true;FLAGS.locker=100+Math.floor(Math.random()*300);keyFx=2;SFX.key();mimi('여기 락커키요!');
   popup(`락커키 획득! No.${FLAGS.locker}`,'good small',2000);
-  later(.4,()=>talk('프런트',`${LOOK.name}님, 락커는 ${FLAGS.locker}번입니다.\n락커룸에서 갈아입고 스타트하우스로 나가시면 돼요!`))}},{t:'나중에'}]);
+  later(.4,()=>talk(N,`${LOOK.name}님, 락커는 ${FLAGS.locker}번이에요~\n락커룸에서 갈아입고 스타트하우스로 나가시면 돼요. 즐거운 라운드 되세요! ♡`))}},{t:'나중에',fn:()=>mimi('또 오세요~')}]);
 }
 function openLocker(){
  if(FLAGS.changed)return say('사복은 여기 잘 있다. 라운드 끝나고 갈아입자!');
@@ -1666,7 +1672,7 @@ function renderScene(){
   ents.push({y:178,d:()=>person(352,178,STAFF,{flip:true})});
  }
  if(scene==='lobby'){
-  ents.push({y:128,d:()=>person(115,128,FRONTDESK,{})});
+  ents.push({y:139,d:()=>{person(115,116,FRONTDESK,{pose:'walk',t:Math.floor(t*1.2)%6===0?0:-1});txt('미미',115,78,'#ffa0c8',8);if(st.time<(window.__mimiT||0))drawBubble(115-scCamX,116+offY-50,window.__mimiM||'')}});
   ents.push({y:136,d:()=>{rr(60,104,110,32,'#5a3020');rr(58,100,114,6,'#e8d8b8');rr(64,112,102,2,'#7a4830');rr(108,96,8,4,'#f8f8f8')}});
   lobbyNpcEnts(ents);if(false)ents.push({y:190,d:()=>person(300,190,VISITOR,{flip:true,t:Math.floor(t*1.5)%2?-1:-1})});
  }
@@ -1919,7 +1925,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='2.6';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='2.7';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
