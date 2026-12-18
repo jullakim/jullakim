@@ -695,7 +695,7 @@ function step(dt){
  else if(ev==='OB'||ev==='WA')penalty(ev);
  else if(ev==='holed')holeOut();
  else if(ev==='stop')stopBall();
- else if(ev==='lip'){SFX.lip();popup('홀아웃!','bad small',1200)}
+ else if(ev==='lip'){SFX.lip()}
 }
 
 /* ===== 난이도 측정용 시뮬레이터 (개발용) ===== */
@@ -717,19 +717,33 @@ function simRound(P0){const pr=Object.assign({pE:4,pI:97,eS:6,putP:5,putE:5,fem:
  HO=save;return{tot,putts,ob,gir,res}}
 /* ===== AI 동반자 ===== */
 const gauss=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return(u-3)/1.2};
+const LNPC_L={seoa:{gender:'F',skin:'#fadcc4',hairM:'#1a1014',hairF:'#1a1014',hs:'long',eye:'big',shirt:'#f8f8f8',sleeve:'short',bottom:'mini',pants:'#e04870',capType:'visor',cap:'#f8f8f8',glove:'#fafafa',shoes:'#f4f4f4'},harin:{gender:'F',skin:'#f8d6bc',hairM:'#8a4a20',hairF:'#8a4a20',hs:'wave',eye:'big',shirt:'#202030',sleeve:'short',bottom:'mini',pants:'#f4f4f4',capType:'none',cap:'#000',glove:'#fafafa',shoes:'#f4f4f4'}};
 const AI_PRESET=[
- {name:'민호',tag:'프로지망생',skill:.82,col:'#40c0ff',look:{gender:'M',skin:'#f0b890',hairM:'#1a1a1a',hairF:'#1a1a1a',shirt:'#2a2a3a',sleeve:'short',bottom:'pants',pants:'#e8e0d0',capType:'cap',cap:'#f8f8f8',glove:'#fafafa',shoes:'#f4f4f4'}},
- {name:'지은',tag:'주말골퍼',skill:.62,col:'#ff80c0',look:{gender:'F',skin:'#f8c8a8',hairM:'#5a3a20',hairF:'#8a4a20',shirt:'#f8f8f8',sleeve:'short',bottom:'skirt',pants:'#e070b0',capType:'visor',cap:'#e070b0',glove:'#fafafa',shoes:'#f4f4f4'}},
- {name:'철수',tag:'백돌이 대장',skill:.38,col:'#ffb040',look:{gender:'M',skin:'#e8a878',hairM:'#3a2a1a',hairF:'#3a2a1a',shirt:'#f0c020',sleeve:'long',bottom:'shorts',pants:'#2a4a8a',capType:'none',cap:'#000',glove:'#202020',shoes:'#202028'}}];
+ {name:'서아',tag:'로비 골퍼',skill:.22,col:'#ff80c0',look:{...LNPC_L.seoa}},
+ {name:'하린',tag:'로비 골퍼',skill:.12,col:'#ffb040',look:{...LNPC_L.harin}},
+ {name:'미미',tag:'프론트 직원',skill:.04,col:'#c080ff',look:{...FRONTDESK,capType:'visor',cap:'#18181f',glove:'#fafafa',shoes:'#f4f4f4'}}];
 function makeGroup(){return AI_PRESET.map(p=>({...p,card:[],ball:null,side:{x:0,y:0},strokes:0,done:true}))}
+/* AI 샷 오차 모델 (평균 90~100타 목표) */
+function aiShot(b,ci,lie,skill){const k=1-skill;
+ if(CLUBS[ci].putt){const r=puttRecFor(b);return{aim:r.a+gauss()*k*.09,pow:clamp(r.pow*(1+gauss()*k*.3),2,110),e:0,pm:r.pm}}
+ const rc=reach(ci,b,lie),d=dist(b,HO.pin);let pow=d>=rc?100:clamp(d/rc*100,10,100);pow*=1+gauss()*k*.16;
+ let e=clamp(gauss()*k*11,-15,15);if(Math.random()<k*.3){e=(Math.random()<.5?-1:1)*(8+Math.random()*7);pow*=.72}
+ return{aim:defaultAim(b,ci,lie)+gauss()*k*.05,pow:clamp(pow,5,100),e,pm:0}}
 function aiShoot(a){
  const b=a.ball;a.lie=terrainAt(b.x,b.y);const ci=autoClub(b,a.lie);a.club=ci;a.prev={x:b.x,y:b.y};a.origin={x:b.x,y:b.y};a.strokes++;
- const k=1-a.skill;
- if(CLUBS[ci].putt){const r=puttRecFor(b);a.aim=r.a+gauss()*k*.06;launch(b,a.side,ci,a.lie,a.aim,clamp(r.pow*(1+gauss()*k*.18),2,110),0,r.pm)}
- else{const rc=reach(ci,b,a.lie),d=dist(b,HO.pin);let pow=d>=rc?100:clamp(d/rc*100,10,100);pow*=1+gauss()*k*.09;
-  const e=clamp(gauss()*k*6,-15,15);a.aim=defaultAim(b,ci,a.lie)+gauss()*k*.03;launch(b,a.side,ci,a.lie,a.aim,pow,e,0)}
+ const r=aiShot(b,ci,a.lie,a.skill);a.aim=r.aim;launch(b,a.side,ci,a.lie,r.aim,r.pow,r.e,r.pm);
  a.st='flight';a.pose='finish';a.acc=0;
 }
+function simAI(skill,fem=true){const save=HO,sb=st.ball;let tot=0;
+ for(let h=1;h<=18;h++){const hd=st.holes[h-1];genHole((hashStr(st.course.name)+h*7919)>>>0,hd.par,Math.round(hd.len*TEES.black.f),true);
+  const tee=HO.tees[fem?'red':st.course.tee]||HO.T;const b={x:tee.x,y:tee.y,z:0,vx:0,vy:0,vz:0,air:false,fem},side={x:0,y:0};let n=0;
+  while(n<hd.par*2){const lie=terrainAt(b.x,b.y);if(lie===tGR&&dist(b,HO.pin)<=1.5){n++;break}
+   const ci=autoClub(b,lie),prev={x:b.x,y:b.y};n++;const r=aiShot(b,ci,lie,skill);launch(b,side,ci,lie,r.aim,r.pow,r.e,r.pm);
+   let ev=null;for(let i=0;i<6000;i++){ev=physStep(b,side,ci,1/60);if(ev==='holed'||ev==='OB'||ev==='WA'||ev==='stop')break}
+   if(ev==='holed')break;
+   if(ev==='OB'||ev==='WA'){n++;if(ev==='OB'){b.x=prev.x;b.y=prev.y}else{let x=b.x,y=b.y;const dx=prev.x-x,dy=prev.y-y,l=Math.hypot(dx,dy)||1;for(let i=0;i<200;i++){const t=terrainAt(x,y);if(t!==tWA&&t!==tOB)break;x+=dx/l;y+=dy/l}b.x=x+dx/l*2;b.y=y+dy/l*2}b.vx=b.vy=b.vz=0;b.z=0;b.air=false}}
+  tot+=Math.min(n,hd.par*2)}
+ HO=save;st.ball=sb;return tot}
 function aiFinish(a,nm){a.done=true;a.nm=nm;a.st='done';if(dist(a.ball,HO.pin)<1)a.ball={...a.ball,x:HO.pin.x,y:HO.pin.y};checkHoleEnd()}
 function aiAfterStop(a){if(a.strokes>=HO.par*2){a.strokes=HO.par*2;return aiFinish(a,'양파')}a.st='think';a.t=1.2+Math.random()*2;a.pose='address'}
 function updateAI(dt){
@@ -970,7 +984,13 @@ function mEvent(id,n=1){const M=missions();let ch=false;for(const m of M.list){i
  if(m.p>=d.goal){m.done=true;addMoney(d.rw);later(1,()=>{popup(`미션 완료! ${d.n} · +${d.rw}G`,'good small',2600);SFX.key()})}}if(ch)saveMs(M)}
 function showMissions(){const M=missions();talk('오늘의 미션',M.list.map(m=>{const d=MPOOL.find(x=>x.id===m.id);return`${m.done?'[완료]':'[ '+m.p+'/'+d.goal+' ]'} ${d.n} · ${d.rw}G`}).join('\n')+'\n매일 자정에 새 미션으로 바뀌어요.')}
 const EMOS=['나이스샷!','굿 퍼팅~','아깝다!','오잘공!','ㅋㅋㅋ','한 타만 줄여요','양파는 안 돼…'];
-const AIREPLY={good:['나이스샷!','오~ 굿샷!','와 미쳤다','건백이 각성?'],bad:['멀리건 줄까?','괜찮아요 괜찮아','ㅋㅋㅋ 힘내요','백돌이 인증…'],chat:['ㅋㅋ','오케이~','집중 집중!','저도 버디 갑니다']};
+const AIREPLY_M={good:['역시 내 스타일~ 나이스샷!','와… 방금 반할 뻔했어요','스윙할 때 진짜 멋있다♥','그 샷 보고 심쿵했잖아요','오빠 오늘 너무 멋있는 거 알아요?'],bad:['괜찮아요~ 제가 옆에서 응원할게요','실수하는 모습도 귀여워요 ㅎㅎ','다음 샷은 저 보면서 쳐요♥','힘내요! 끝나고 맛있는 거 사줄게요','오빠 웃으면 다 괜찮아요~'],chat:['ㅋㅋ','오케이~','집중 집중!','저도 버디 갑니다']};
+const AIREPLY_F={good:['언니 완전 멋있어요!','와 그 스윙 나도 배우고 싶다~','오늘 언니 너무 예쁘게 친다♥','나이스샷! 반하겠어요'],bad:['괜찮아요 언니~ 다음 거 잘 칠 거예요','실수해도 예뻐요 ㅎㅎ','같이 힘내요♥','끝나고 같이 커피 마셔요~'],chat:['ㅋㅋ','오케이~','집중 집중!','저도 버디 갑니다']};
+const AIREPLY=new Proxy({},{get:(o,k)=>(LOOK.gender==='F'?AIREPLY_F:AIREPLY_M)[k]});
+const FLIRT_M=['오늘 같이 라운딩해서 너무 좋아요♥','이따 엘도라도에서 같이 한잔 해요?','옆에서 보니까 더 설레네요 ㅎㅎ','오빠 때문에 집중이 안 돼요~','버디하면 제가 커피 쏠게요!','다음엔 둘이서만 라운딩 어때요?','공보다 오빠한테 자꾸 눈이 가네~','나이스샷 하면 하이파이브 해줘요!','오늘 향수 뭐 뿌렸어요? 좋다~','이 홀 끝나면 사진 한 장 같이 찍어요♥','오빠 그린 읽는 모습 섹시해요 ㅎㅎ','저 오늘 오빠 응원하러 온 거예요~'];
+const FLIRT_F=['언니랑 치니까 너무 재밌어요♥','이따 엘도라도에서 수다 떨어요~','언니 오늘 골프웨어 진짜 예쁘다','버디하면 제가 커피 쏠게요!','다음에도 꼭 같이 쳐요~','언니 스윙 영상 찍어도 돼요? ㅎㅎ','이 홀 끝나면 같이 셀카 찍어요♥'];
+function aiFlirt(dt){if(!st.group||st.mode==='cut'||st.holeEnded)return;st.flirtT=(st.flirtT==null?8:st.flirtT)-dt;if(st.flirtT>0)return;st.flirtT=14+Math.random()*12;
+ const ais=st.group.map((g,i)=>g.kind==='net'?-1:i).filter(i=>i>=0);if(!ais.length)return;const L=LOOK.gender==='F'?FLIRT_F:FLIRT_M;bubble(ais[Math.floor(Math.random()*ais.length)],L[Math.floor(Math.random()*L.length)],3.2)}
 function bubble(who,text,t=2.2){st.bubs=(st.bubs||[]).filter(b=>b.who!==who);st.bubs.push({who,text,t})}
 function aiReact(kind){if(!st.group)return;const ais=st.group.map((g,i)=>g.kind==='net'?-1:i).filter(i=>i>=0);if(!ais.length)return;const a=ais[Math.floor(Math.random()*ais.length)],L=AIREPLY[kind];later(.6+Math.random()*.6,()=>{if(st.group)bubble(a,L[Math.floor(Math.random()*L.length)])})}
 function drawBubble(x,y,text){ctx.font='9px Galmuri11, monospace';const tw=Math.ceil(ctx.measureText(text).width)+8,bx=clamp(Math.round(x-tw/2),2,W-tw-2),by=Math.round(y);
@@ -1247,8 +1267,8 @@ $('#lkOK').onclick=()=>{$('#looks').classList.add('hidden');saveLook();popup('�
 const LNPC=[
  {nm:'이준',g:'M',L:{gender:'M',skin:'#f0c4a0',hairM:'#1a1014',hairF:'#1a1014',hs:'two',eye:'sharp',shirt:'#1a1a24',sleeve:'short',bottom:'pants',pants:'#e8e4dc',capType:'none',cap:'#000',glove:'#fafafa',shoes:'#f4f4f4',shades:1},route:[[80,186],[200,196],[330,192],[420,180],[330,170],[180,172]],off:0},
  {nm:'태오',g:'M',L:{gender:'M',skin:'#e8b890',hairM:'#3a2418',hairF:'#3a2418',hs:'perm',eye:'smile',shirt:'#f4f4f4',sleeve:'short',bottom:'pants',pants:'#2a3450',capType:'visor',cap:'#2a3450',glove:'#fafafa',shoes:'#202028'},route:[[650,184],[560,196],[470,190],[560,174],[660,170]],off:.4},
- {nm:'서아',g:'F',L:{gender:'F',skin:'#fadcc4',hairM:'#1a1014',hairF:'#1a1014',hs:'long',eye:'big',shirt:'#f8f8f8',sleeve:'short',bottom:'mini',pants:'#e04870',capType:'visor',cap:'#f8f8f8',glove:'#fafafa',shoes:'#f4f4f4'},route:[[240,178],[300,198],[400,196],[480,182],[380,172]],off:.2},
- {nm:'하린',g:'F',L:{gender:'F',skin:'#f8d6bc',hairM:'#8a4a20',hairF:'#8a4a20',hs:'wave',eye:'big',shirt:'#202030',sleeve:'short',bottom:'mini',pants:'#f4f4f4',capType:'none',cap:'#000',glove:'#fafafa',shoes:'#f4f4f4'},route:[[520,176],[600,194],[680,186],[610,172],[540,186]],off:.65}];
+ {nm:'서아',g:'F',L:LNPC_L.seoa,route:[[240,178],[300,198],[400,196],[480,182],[380,172]],off:.2},
+ {nm:'하린',g:'F',L:LNPC_L.harin,route:[[520,176],[600,194],[680,186],[610,172],[540,186]],off:.65}];
 const NSPD=22;let NPCT=null,NHOLD=-1;
 function npcTL(n){n.tl=n.tl||(()=>{let t=0;const seg=[];for(let i=0;i<n.route.length;i++){const a=n.route[i],b=n.route[(i+1)%n.route.length],d=Math.hypot(b[0]-a[0],b[1]-a[1]);seg.push({a,b,t0:t,pz:2+((i*7)%4),mv:d/NSPD});t+=seg[i].pz+d/NSPD}return{seg,P:t}})();return n.tl}
 function npcPos(k){const n=LNPC[k];if(NHOLD===k&&n.hold)return n.hold;const T=npcTL(n),tt=((Date.now()/1000+n.off*T.P)%T.P+T.P)%T.P;
@@ -1938,7 +1958,7 @@ function update(dt){
  if(st.mode==='cut'){st.cut.t+=dt;if(st.cut.t>=st.cut.dur)endCut();return}
  if(st.mode==='done')return;
  if(st.shake>0)st.shake=Math.max(0,st.shake-dt*12);
- updateAI(dt);
+ updateAI(dt);aiFlirt(dt);
  if(st.bubs)for(const bb of st.bubs)bb.t-=dt;if(st.bubs)st.bubs=st.bubs.filter(bb=>bb.t>0);
  netSync();netRoundPresence();netRoundLobby();if(st.net&&st.meDone)checkHoleEnd();
  if(st.group&&!st.holeEnded){st.holeT+=dt;if(st.holeT>HO.par*60)timeLimit()}
@@ -1966,7 +1986,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='3.13';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='3.14';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
@@ -2066,7 +2086,7 @@ if(window.__inapp){const box=$('#inapp');setTimeout(()=>box.classList.remove('hi
  $('#inappStay').onclick=()=>box.classList.add('hidden')}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 requestAnimationFrame(loop);
-window.__G={drawGolfer,get NET(){return NET},openBill,payBill,listAccounts,pastGP,gradeOf,getGP,showRecords,npcTalk,npcPos,LNPC,openLooks,casualOf,changeClub,simRound,resetRound,get ACC(){return ACC},get LOOK(){return LOOK},getMoney,accHist,waitPos,callWaiter,get WO(){return WO},saveRun,loadRun,resumeRun,joinCart,joinableCarts,netMembers,netCatchUp,get scene(){return scene},netQueue,netSync,queueList,activeCarts,mEvent,missions,getMoney,addMoney,openShop,bubble,SPINS,puttRec,updateAI,checkHoleEnd,holeOut,penalty,specialTee,startCut,finalResult,courseHoles,st,FLAGS,P,hotspots,interact,openStart,shotPress,dist,get HO(){return HO},CLUBS,TNAME,reach,goScene,stTee};
+window.__G={drawGolfer,simAI,get NET(){return NET},openBill,payBill,listAccounts,pastGP,gradeOf,getGP,showRecords,npcTalk,npcPos,LNPC,openLooks,casualOf,changeClub,simRound,resetRound,get ACC(){return ACC},get LOOK(){return LOOK},getMoney,accHist,waitPos,callWaiter,get WO(){return WO},saveRun,loadRun,resumeRun,joinCart,joinableCarts,netMembers,netCatchUp,get scene(){return scene},netQueue,netSync,queueList,activeCarts,mEvent,missions,getMoney,addMoney,openShop,bubble,SPINS,puttRec,updateAI,checkHoleEnd,holeOut,penalty,specialTee,startCut,finalResult,courseHoles,st,FLAGS,P,hotspots,interact,openStart,shotPress,dist,get HO(){return HO},CLUBS,TNAME,reach,goScene,stTee};
 }
 </script>
 </body>
