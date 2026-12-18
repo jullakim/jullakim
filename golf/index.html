@@ -17,6 +17,7 @@
 </script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="건백이">
 <meta property="og:title" content="나이스샷! 건백이!">
@@ -811,9 +812,9 @@ function holeOut(){
  st.mode='holed';const b=st.ball;b.vx=b.vy=b.vz=0;b.z=0;b.air=false;st.trail=[];
  const d=st.strokes-HO.par,nm=scoreName(d,st.strokes);SFX.cup();
  if(d<=-1){later(.3,()=>{popup(nm,'good');SFX.fan();clap();st.shake=6});st.pose='cheer';mEvent('birdie');aiReact('good')}
- if(HO.par===3&&d<=0)mEvent('par3');if(st.course&&st.course.rid==='jeju')mEvent('jeju');if(!st.holeOB)mEvent('noob');if(CLUBS[st.club].putt&&st.puttLen>=3)mEvent('putt3');
  else if(d===0){later(.3,()=>popup('PAR!','good'));st.pose='cheer'}
  else{later(.3,()=>popup(nm,'bad'));st.pose=d>=2?'sad':'address'}
+ if(HO.par===3&&d<=0)mEvent('par3');if(st.course&&st.course.rid==='jeju')mEvent('jeju');if(!st.holeOB)mEvent('noob');if(CLUBS[st.club].putt&&st.puttLen>=3)mEvent('putt3');
  finishMe(nm.replace(/!+$/,''),2.2);
 }
 function pickup(){if(st.course&&st.course.rid==='jeju')mEvent('jeju');st.mode='holed';st.strokes=HO.par*2;popup('양파… 픽업','bad');SFX.bad();st.pose='sad';finishMe('양파',2)}
@@ -1965,7 +1966,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='3.12';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='3.13';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
