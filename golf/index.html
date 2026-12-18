@@ -190,7 +190,7 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
 <div id="create" class="overlay">
  <div class="panel">
   <div class="title">나이스샷!<br>건백이!</div>
-  <div class="sub">건방진 백돌이의 골프 라운드 · <b style="color:#ffe040">v3.8</b></div>
+  <div class="sub">건방진 백돌이의 골프 라운드 · <b id="verTag" style="color:#ffe040">v3.12</b></div>
   <canvas id="pv" class="pv" width="72" height="44"></canvas>
   <div class="seg" id="acTabs"><button class="btn on" data-ac="in">로그인</button><button class="btn" data-ac="up">새 캐릭터 등록</button></div>
   <div class="acUp"><div class="lbl">성별</div>
@@ -1965,7 +1965,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='3.11';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='3.12';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */

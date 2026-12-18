@@ -1,5 +1,5 @@
 // 나이스샷! 건백이! service worker: 네트워크 우선(항상 최신 버전), 오프라인이면 캐시
-const C = 'gunbaek-v3.11';
+const C = 'gunbaek-v3.12';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', '../vendor/mqtt.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(ASSETS)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('gunbaek-') && k !== C).map(k => caches.delete(k))))); self.clients.claim(); });
