@@ -57,7 +57,7 @@ html,body{margin:0;height:100%;background:#0c0814;color:var(--ui);font-family:'G
 #clubName{color:var(--acc);font-size:15px;white-space:nowrap}#clubDist{font-size:12px;opacity:.85}
 #gauge{position:relative;height:26px;background:#14101c;border:3px solid #000}
 #gauge div{position:absolute;top:0;bottom:0}
-#gOver{background:#5a1810}#gZone{background:linear-gradient(90deg,#1e6e1e 0%,#2fa82f 25%,#48e048 50%,#2fa82f 75%,#1e6e1e 100%);}#g0{width:2px;background:#fff}#gauge .gt{width:1px;top:4px;bottom:4px;background:rgba(255,255,255,.55);pointer-events:none}#gauge .gt.mid{top:1px;bottom:1px;width:2px;background:rgba(255,255,255,.8)}#gauge .gtl{position:absolute;bottom:-1px;font-size:7px;line-height:1;color:rgba(255,255,255,.7);transform:translateX(-50%);pointer-events:none}#g100{width:12px;background:var(--acc);box-shadow:0 0 0 1px #000}
+#gOver{background:#5a1810}#gZone{background:linear-gradient(90deg,#1e6e1e 0%,#2fa82f 25%,#48e048 50%,#2fa82f 75%,#1e6e1e 100%);}#g0{width:2px;background:#fff}#gauge .gt{width:1px;top:4px;bottom:4px;background:rgba(255,255,255,.55);pointer-events:none}#gauge .gt.mid{top:1px;bottom:1px;width:2px;background:rgba(255,255,255,.8)}#gauge .gtl{position:absolute;bottom:-1px;font-size:7px;line-height:1;color:rgba(255,255,255,.7);transform:translateX(-50%);pointer-events:none}#g100{width:24px;background:var(--acc);box-shadow:0 0 0 1px #000}
 #gFill{display:none}#gPow{width:3px;background:#fff;box-shadow:0 0 0 1px #000}
 #gHint{width:10px;background:rgba(128,224,255,.55);box-shadow:inset 0 0 0 1px #80e0ff}#gMark{width:4px;background:#fff;box-shadow:0 0 0 1px #000;top:-4px!important;bottom:-4px!important}
 #gLabel{position:absolute;right:6px;top:3px;font-size:11px;opacity:.8;pointer-events:none}
@@ -660,7 +660,7 @@ function strike(acc){
  st.strokes++;if(c.putt)st.ball.noDisp=true;st.prev={x:st.ball.x,y:st.ball.y};st.shotFrom=st.lie;st.shotStart={x:st.ball.x,y:st.ball.y};
  let e=acc;if(!c.putt&&g.pow>100){const r=Math.random();
   if(r<.05){st.ball.ov={shank:(Math.random()<.5?-1:1)*.95};later(.5,()=>popup('생크!!','bad',1600));SFX.lip()}
-  else if(r<.14){st.mode='aim';st.pose='finish';st.gauge={ph:0,v:0,pow:0};popup('헛스윙! 다시 치세요 (+1타)','bad',1800);SFX.miss&&SFX.miss();later(1,()=>{if(st.mode==='aim')st.pose='address'});hud();return}
+  else if(r<.14){st.strokes--;st.mode='aim';st.pose='finish';st.gauge={ph:0,v:0,pow:0};popup('헛스윙! 다시 치세요 (벌타 없음)','bad',1800);SFX.miss&&SFX.miss();later(1,()=>{if(st.mode==='aim')st.pose='address'});hud();return}
   else{const dd=(10+Math.random()*40)*(Math.random()<.5?-1:1);st.ball.ov={d:dd};later(.6,()=>popup(dd>0?`오버스윙 · 정타! +${Math.round(dd)}m`:`오버스윙 · 덜 맞음 ${Math.round(dd)}m`,dd>0?'good small':'bad small',1600))}
   e+=(Math.random()-.5)*(g.pow-100)*.8}
  e=clamp(e,-15,15);if(Math.abs(e)<=(c.putt?8.5:ZONE))e=0;st.shotE=e;
@@ -1914,7 +1914,7 @@ document.querySelectorAll('#gauge .gt').forEach(e=>e.style.left=`calc(${pct(+e.d
 function gaugeUI(){
  const g=st.gauge;
  $('#gOver').style.left=pct(100);$('#gOver').style.width=(15/130*100)+'%';$('#gZone').style.left=pct(-ZONE);$('#gZone').style.width=(ZONE*2/130*100)+'%';$('#gZoneL').style.left=pct(0);
- $('#g0').style.left=pct(0);$('#g100').style.left=`calc(${pct(100)} - 6px)`;$('#gMark').style.left=`calc(${pct(g.ph?g.v:0)} - 2px)`;
+ $('#g0').style.left=pct(0);$('#g100').style.left=`calc(${pct(100)} - 12px)`;$('#gMark').style.left=`calc(${pct(g.ph?g.v:0)} - 2px)`;
  const f=$('#gFill');f.style.left=pct(0);f.style.width=g.ph===1?(Math.max(0,g.v)/130*100)+'%':g.ph===2?(g.pow/130*100)+'%':'0';
  $('#gPow').style.display=g.ph===2?'block':'none';$('#gPow').style.left=pct(g.pow);
  const h=$('#gHint');if(HO&&isPutt()&&!['cut','done','scene','create'].includes(st.mode)){const rp=puttRec().pow;h.style.display='block';h.style.left=`calc(${pct(rp)} - 5px)`;$('#gLabel').textContent=`추천 파워 ${Math.round(rp)}% (하늘색)`}else{h.style.display='none';$('#gLabel').textContent=st.mode!=='gauge'?'탭① 시작 → 탭② 파워 → 탭③ 정타':st.gauge.ph===1?'탭② 원하는 파워에서 멈추기':'탭③ 흰 선이 초록 정타에 오면 탭!'}
@@ -1964,7 +1964,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='3.8';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='3.9';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
