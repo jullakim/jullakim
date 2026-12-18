@@ -639,7 +639,7 @@ function shotPress(){ac();
  if(st.tut===2||st.tut===4)return;
  if(st.mode==='aim'){st.mode='gauge';st.gauge={ph:1,v:0,pow:0,d:1,t:0};SFX.tick();return}
  if(st.mode!=='gauge')return;const g=st.gauge;
- if(g.ph===1){g.pow=Math.max(2,Math.min(g.v,110));g.ph=2;g.d=-1;g.t=0;SFX.set()}else if(g.ph===2)strike(g.v)}
+ if(g.ph===1){g.pow=lockPow(g.v);g.ph=2;g.d=-1;g.t=0;SFX.set()}else if(g.ph===2)strike(g.v)}
 const SPINS=['기본','백스핀','탑스핀','드로우','페이드'];
 const ZONE=10;
 function launch(b,side,ci,lie,aim,pow,e,pm,sp=0){const c=CLUBS[ci];b.lipped=false;b.spinKeep=1;
@@ -694,7 +694,7 @@ function step(dt){
  else if(ev==='OB'||ev==='WA')penalty(ev);
  else if(ev==='holed')holeOut();
  else if(ev==='stop')stopBall();
- else if(ev==='lip'){SFX.lip();popup('립아웃!','bad small',1200)}
+ else if(ev==='lip'){SFX.lip();popup('홀아웃!','bad small',1200)}
 }
 
 /* ===== 난이도 측정용 시뮬레이터 (개발용) ===== */
@@ -1910,6 +1910,7 @@ function hud(){
  $('#shotBtn').textContent=st.mode==='gauge'?(st.gauge.ph===1?'파워!':'임팩트!'):isPutt()?'퍼팅':'SHOT!';
 }
 const pct=v=>(v+15)/130*100+'%';
+function lockPow(v){const el=$('#gauge'),w=(el&&el.clientWidth)||300,half=12/w*130;if(Math.abs(v-100)<=half)return 100;return Math.max(2,Math.min(v,110))}
 document.querySelectorAll('#gauge .gt').forEach(e=>e.style.left=`calc(${pct(+e.dataset.t)} - ${e.classList.contains('mid')?1:0}px)`);document.querySelectorAll('#gauge .gtl').forEach(e=>e.style.left=pct(+e.dataset.t));
 function gaugeUI(){
  const g=st.gauge;
@@ -1948,7 +1949,7 @@ function update(dt){
   if(st.tut===2){g.v+=dt*sp;if(g.v>=st.tutPow){g.v=st.tutPow;st.tut=3;SFX.set();tutMsg(`<b>② 파워 결정!</b> 지금 ${Math.round(g.v)}% — 이 지점에서 탭하면 파워가 정해져요<small>▼ 화면이나 SHOT을 탭!</small>`,'tp')}}
   else if(st.tut===4){g.v-=dt*sp;if(g.v<=0){g.v=0;st.tut=5;SFX.set();tutMsg('<b>③ 여기가 정타!</b> 게이지가 초록색 <b>정타</b> 구간에 왔어요. 이때 탭하면 공이 똑바로 날아가요<small>▼ 화면이나 SHOT을 탭!</small>','tz')}}
   else if(st.tut===3||st.tut===5){}
-  else if(g.ph===1){g.t=(g.t||0)+dt;g.v+=dt*sp*(g.d||1);if(g.v>=115){g.v=115;g.d=-1}else if(g.v<=0){g.v=0;g.d=1}if(g.t>12){g.pow=Math.max(2,Math.min(g.v,110));g.ph=2;g.d=-1;g.t=0;SFX.set()}}
+  else if(g.ph===1){g.t=(g.t||0)+dt;g.v+=dt*sp*(g.d||1);if(g.v>=115){g.v=115;g.d=-1}else if(g.v<=0){g.v=0;g.d=1}if(g.t>12){g.pow=lockPow(g.v);g.ph=2;g.d=-1;g.t=0;SFX.set()}}
   else if(g.ph===2){g.t=(g.t||0)+dt;g.v+=dt*sp*(g.d||-1);if(g.v<=-15){g.v=-15;g.d=1}else if(g.d>0&&g.v>=15){g.v=15;g.d=-1}if(g.t>12){popup('시간 초과 · 자동 임팩트','bad small',1300);strike(g.v)}}}
  if(st.mode==='flight'){accum+=dt;while(accum>=1/60){step(1/60);accum-=1/60;if(st.mode!=='flight'){accum=0;break}}}
  if(st.mode==='aim'&&st.aimHold){st.aimHoldT+=dt;st.aim+=st.aimHold*(isPutt()?.1:.5)*Math.min(1,.25+st.aimHoldT*1.2)*dt;st.aimTouched=true}
@@ -1964,7 +1965,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='3.10';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='3.11';try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
