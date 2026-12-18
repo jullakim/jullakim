@@ -718,7 +718,7 @@ function simRound(P0){const pr=Object.assign({pE:4,pI:97,eS:6,putP:5,putE:5,fem:
  HO=save;return{tot,putts,ob,gir,res}}
 /* ===== AI 동반자 ===== */
 const gauss=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return(u-3)/1.2};
-const LNPC_L={seoa:{gender:'F',vneck:1,skin:'#fadcc4',hairM:'#1a1014',hairF:'#1a1014',hs:'long',eye:'big',shirt:'#f8f8f8',sleeve:'short',bottom:'mini',pants:'#e04870',capType:'visor',cap:'#f8f8f8',glove:'#fafafa',shoes:'#f4f4f4'},harin:{gender:'F',vneck:1,skin:'#f8d6bc',hairM:'#8a4a20',hairF:'#8a4a20',hs:'wave',eye:'big',shirt:'#202030',sleeve:'short',bottom:'mini',pants:'#f4f4f4',capType:'none',cap:'#000',glove:'#fafafa',shoes:'#f4f4f4'}};
+const LNPC_L={seoa:{gender:'F',vneck:1,skin:'#fadcc4',hairM:'#1a1014',hairF:'#1a1014',hs:'long',eye:'big',shirt:'#f8f8f8',sleeve:'short',bottom:'mini',pants:'#2fa04a',capType:'visor',cap:'#f8f8f8',glove:'#fafafa',shoes:'#f4f4f4'},harin:{gender:'F',vneck:1,skin:'#f8d6bc',hairM:'#8a4a20',hairF:'#8a4a20',hs:'wave',eye:'big',shirt:'#202030',sleeve:'short',bottom:'mini',pants:'#f4f4f4',capType:'none',cap:'#000',glove:'#fafafa',shoes:'#f4f4f4'}};
 const AI_PRESET=[
  {name:'서아',tag:'로비 골퍼',skill:.22,col:'#ff80c0',look:{...LNPC_L.seoa}},
  {name:'하린',tag:'로비 골퍼',skill:.12,col:'#ffb040',look:{...LNPC_L.harin}},
@@ -1540,7 +1540,7 @@ function drawLobby(t){
  door(530,'엘도라도',null,'#3a2418','#f0c878',cx=>{rr(cx,60,2,78,'#3a2418');rr(cx-16,62,4,10,'#fff8e0');rr(cx-6,112,3,8,'#c8a040')});
  door(615,'START HOUSE',null,'#3a2418','#88c0e8',cx=>{rr(cx-18,98,36,40,'#5aa848');rr(cx,60,2,78,'#3a2418');rr(cx-16,62,8,20,'#c8e8ff')});
  for(const x of[345,492,572,660]){rr(x-6,124,12,14,'#a0602c');rr(x-8,104,16,20,'#2e7a2a');rr(x-4,100,8,6,'#3c9a34')}
- rr(10,60,40,78,'#5a3a24');rr(14,64,32,70,'#a8d0e0');rr(24,76,12,4,'#f8d860');rr(28,80,4,8,'#f8d860');rr(22,100,16,4,'#f8d860');rr(28,104,4,8,'#f8d860');
+ rr(10,60,40,78,'#5a3a24');rr(14,64,32,70,'#a8d0e0');rr(24,76,12,4,'#f8d860');rr(28,80,4,8,'#f8d860');rr(22,100,16,4,'#f8d860');rr(28,104,4,8,'#f8d860');rr(4,40,52,16,'#2a1a14');txt('기록실',30,48,'#ffe040',9);rr(16,120,28,10,'#c8a040');rr(17,121,26,8,'#7a4a18');txt('RECORD',30,125,'#ffe8a0',6);
  txt('◀ 정문',26,206,'#fff',9);
 }
 const LX=i=>i<4?70+i*31:270+(i-4)*31;
@@ -1987,7 +1987,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='3.18';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='3.19';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
