@@ -1347,11 +1347,15 @@ function lobbyNpcHot(){return LNPC.map((n,k)=>{const p=npcPos(k);return{x:p.x,y:
 function lobbyNpcEnts(ents){if(NHOLD>=0&&!dlgOpen)NHOLD=-1;LNPC.forEach((n,k)=>{const p=npcPos(k);ents.push({y:p.y,d:()=>{person(p.x,p.y,n.L,{pose:'walk',t:p.mv?Math.floor(st.time*7)%2:-1,flip:p.dir<0,back:!!p.up});txt(n.nm,p.x,p.y-40,n.g==='F'?'#ffa0c8':'#a0d0ff',8)}})})}
 
 function listAccounts(){if(!KV.mq||!KV.mq.connected){talk('등록된 캐릭터','서버에 연결되지 않았어요. 잠시 후 다시 해 주세요.');return}
- const L={},f=KV.NS+'u/+';talk('등록된 캐릭터','불러오는 중…',[{t:'닫기'}]);
- KV.sub(f,(tp,txt)=>{try{const r=JSON.parse(txt);if(r&&r.id)L[tp]={id:cleanName(r.id),g:r.look&&r.look.gender==='F'?'여':'남',gp:r.gp!=null?+r.gp:pastGP(r.hist,(r.rec||{}).rounds),n:Math.max((r.rec||{}).rounds||0,(r.hist||[]).length),t:+r.t||0}}catch(e){}});
- setTimeout(()=>{try{KV.mq.unsubscribe(f)}catch(e){}delete KV.subs[f];const A=Object.values(L).sort((a,b)=>b.t-a.t);
+ const L={},RAW={},f=KV.NS+'u/+';talk('등록된 캐릭터','두 서버에서 불러오는 중…',[{t:'닫기'}]);
+ const take=(tp,txt,src)=>{try{const r=JSON.parse(txt);if(!r||!r.id||!r.h)return;(RAW[tp]=RAW[tp]||{})[src]=+r.t||1;if(L[tp]&&L[tp].t>=(+r.t||0))return;L[tp]={id:cleanName(r.id),g:r.look&&r.look.gender==='F'?'여':'남',gp:r.gp!=null?+r.gp:pastGP(r.hist,(r.rec||{}).rounds),n:Math.max((r.rec||{}).rounds||0,(r.hist||[]).length),t:+r.t||0,txt}}catch(e){}};
+ KV.sub(f,(tp,txt)=>take(tp,txt,'main'));
+ AX.ready().then(()=>AX.cl.forEach((c,i)=>{if(!c.connected)return;c.on('message',(t,b)=>{if(topicMatch(f,t))take(t,b.toString(),'ax'+i)});c.subscribe(f,{qos:1})}));
+ try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('gunbaek_acc_'))take(KV.NS+'u/'+k.slice(12),localStorage.getItem(k),'local')}}catch(e){}
+ setTimeout(()=>{try{KV.mq.unsubscribe(f)}catch(e){}delete KV.subs[f];AX.cl.forEach(c=>{try{c.unsubscribe(f)}catch(e){}});
+  const srcs=['main',...AX.cl.filter(c=>c.connected).map((c,i)=>'ax'+AX.cl.indexOf(c))];for(const tp in L){const R=RAW[tp]||{};if(srcs.some(x=>!R[x]||R[x]<L[tp].t))KV.put(tp,JSON.parse(L[tp].txt))}const A=Object.values(L).sort((a,b)=>b.t-a.t);
   const fmt=t=>{if(!t)return'-';const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()}`};
-  talk(`등록된 캐릭터 ${A.length}명`,A.length?A.map((a,i)=>`${i+1}. ${a.id} (${a.g}) · ${gradeOf(a.gp).n} · ${a.n}라운드 · 최근 ${fmt(a.t)}`).join('\n'):'아직 등록된 캐릭터가 없어요.',[{t:'닫기'}])},3500)}
+  talk(`등록된 캐릭터 ${A.length}명`,A.length?A.map((a,i)=>`${i+1}. ${a.id} (${a.g}) · ${gradeOf(a.gp).n} · ${a.n}라운드 · 최근 ${fmt(a.t)}`).join('\n'):'아직 등록된 캐릭터가 없어요.',[{t:'닫기'}])},6000)}
 
 /* ===== 엘도라도 계산 (각자 / 한번에) ===== */
 function tableMates(){if(!P.seat)return[];const L=[];for(const p of NET.peers){if(p.isMe||p.kind!=='viewer'||!p.presence||p.presence.sc!=='rest')continue;const se=parseSeat(p.presence.se);if(!se||se.t!==P.seat.t)continue;const tb=Math.max(0,Math.min(99999,+p.presence.tab||0));L.push({nm:cleanName(p.presence.nm),tab:tb})}return L}
@@ -1999,7 +2003,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='3.20';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='3.21';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
@@ -2099,7 +2103,7 @@ if(window.__inapp){const box=$('#inapp');setTimeout(()=>box.classList.remove('hi
  $('#inappStay').onclick=()=>box.classList.add('hidden')}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 requestAnimationFrame(loop);
-window.__G={KV,drawGolfer,awardHole,FRONTDESK,AI_PRESET,LNPC_L,simAI,get NET(){return NET},openBill,payBill,listAccounts,pastGP,gradeOf,getGP,showRecords,npcTalk,npcPos,LNPC,openLooks,casualOf,changeClub,simRound,resetRound,get ACC(){return ACC},get LOOK(){return LOOK},getMoney,accHist,waitPos,callWaiter,get WO(){return WO},saveRun,loadRun,resumeRun,joinCart,joinableCarts,netMembers,netCatchUp,get scene(){return scene},netQueue,netSync,queueList,activeCarts,mEvent,missions,getMoney,addMoney,openShop,bubble,SPINS,puttRec,updateAI,checkHoleEnd,holeOut,penalty,specialTee,startCut,finalResult,courseHoles,st,FLAGS,P,hotspots,interact,openStart,shotPress,dist,get HO(){return HO},CLUBS,TNAME,reach,goScene,stTee};
+window.__G={KV,listAccounts,drawGolfer,awardHole,FRONTDESK,AI_PRESET,LNPC_L,simAI,get NET(){return NET},openBill,payBill,listAccounts,pastGP,gradeOf,getGP,showRecords,npcTalk,npcPos,LNPC,openLooks,casualOf,changeClub,simRound,resetRound,get ACC(){return ACC},get LOOK(){return LOOK},getMoney,accHist,waitPos,callWaiter,get WO(){return WO},saveRun,loadRun,resumeRun,joinCart,joinableCarts,netMembers,netCatchUp,get scene(){return scene},netQueue,netSync,queueList,activeCarts,mEvent,missions,getMoney,addMoney,openShop,bubble,SPINS,puttRec,updateAI,checkHoleEnd,holeOut,penalty,specialTee,startCut,finalResult,courseHoles,st,FLAGS,P,hotspots,interact,openStart,shotPress,dist,get HO(){return HO},CLUBS,TNAME,reach,goScene,stTee};
 }
 </script>
 </body>
