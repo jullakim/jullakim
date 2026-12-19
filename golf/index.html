@@ -148,7 +148,7 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
   <div id="hudR" class="hud"></div>
   <div id="pops"></div>
   <button id="muteBtn" class="btn sm" style="position:absolute;left:50%;top:4px;transform:translateX(-50%);min-height:28px;padding:2px 8px;font-size:11px;opacity:.85">BGM 켜짐</button>
-  <div id="rbtns" class="hidden"><button id="spinBtn" class="btn sm">스핀: 기본</button><button id="emoBtn" class="btn sm">말풍선·채팅</button></div>
+  <div id="rbtns" class="hidden"><button id="spinBtn" class="btn sm">스핀: 기본</button><button id="emoBtn" class="btn sm">말풍선·채팅</button><button id="mullBtn" class="btn sm">멀리건 3</button></div>
   <div id="emoBar" class="hidden"></div>
   <div id="cutCard" class="hidden"><span id="cutSkip">탭하면 건너뛰기</span><div class="l" id="ccL"></div><div class="r"><canvas id="mini" width="48" height="72"></canvas><div id="ccR"></div></div></div>
   <div id="tutBox" class="hidden"></div>
@@ -659,7 +659,7 @@ function strike(acc){
  st.puttLen=dist(st.ball,HO.pin);
  const c=CLUBS[st.club],g=st.gauge;st.mode='flight';
  const pm=puttMax();
- st.strokes++;if(c.putt)st.ball.noDisp=true;st.prev={x:st.ball.x,y:st.ball.y};st.shotFrom=st.lie;st.shotStart={x:st.ball.x,y:st.ball.y};
+ st.mullSnap={hole:st.holeNo,x:st.ball.x,y:st.ball.y,strokes:st.strokes,holeOB:!!st.holeOB,puttLen:st.puttLen||0,longest:st.stats.longest,nearest:st.stats.nearest};st.strokes++;if(c.putt)st.ball.noDisp=true;st.prev={x:st.ball.x,y:st.ball.y};st.shotFrom=st.lie;st.shotStart={x:st.ball.x,y:st.ball.y};
  let e=acc;if(!c.putt&&g.pow>100){const r=Math.random();
   if(r<.05){st.ball.ov={shank:(Math.random()<.5?-1:1)*.95};later(.5,()=>popup('생크!!','bad',1600));SFX.lip()}
   else if(r<.14){st.strokes--;st.mode='aim';st.pose='finish';st.gauge={ph:0,v:0,pow:0};popup('헛스윙! 다시 치세요 (벌타 없음)','bad',1800);SFX.miss&&SFX.miss();later(1,()=>{if(st.mode==='aim')st.pose='address'});hud();return}
@@ -1396,7 +1396,7 @@ function netCatchUp(ps){
  st.holeNo=to;popup(`동반자들이 있는 ${to}번 홀로 이동했어요`,'small',2200);st.mode='aim';startHole()}
 function saveRun(){try{if(!st.course||!['aim','gauge','flight','settle','holed','cut'].includes(st.mode))return;
  const r={v:1,t:Date.now(),course:st.course,card:st.card,holeNo:st.holeNo,strokes:st.mode==='cut'?0:st.strokes,ball:{x:st.ball.x,y:st.ball.y},stats:st.stats,hd:(st.meDone||st.mode==='holed')&&st.mode!=='cut'?{s:st.strokes,nm:st.holedNm||''}:null,net:st.net?NET.code:null,
-  grp:st.group&&!st.net?st.group.map(a=>a.card.map(c=>c.s)):null};localStorage.setItem('gunbaek_run',JSON.stringify(r))}catch(e){}}
+  grp:st.group&&!st.net?st.group.map(a=>a.card.map(c=>c.s)):null,mu:st.mullN||0,mh:st.mullHole||0};localStorage.setItem('gunbaek_run',JSON.stringify(r))}catch(e){}}
 function loadRun(){try{const r=JSON.parse(localStorage.getItem('gunbaek_run')||'null');if(!r||r.v!==1||Date.now()-r.t>6*3600e3||!r.course||!REGIONS.some(g=>g.c.includes(r.course.name))||!Array.isArray(r.card)||r.card.length>=18)return null;return r}catch(e){return null}}
 function clearRun(){try{localStorage.removeItem('gunbaek_run')}catch(e){}}
 addEventListener('pagehide',saveRun);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveRun()});
@@ -1428,7 +1428,7 @@ function joinableCarts(){return activeCarts().filter(c=>c.pl.length<4&&c.rid&&!c
 function joinHTML(){const L=joinableCarts();if(!NET.room||!L.length)return'';return`<div class="lbl">진행 중인 카트에 합류 (빈자리 있음)</div>`+L.map((c,i)=>`<button class="btn card" data-jc="${i}"><span>${esc(dn(c.c))} · ${c.h}번 홀<small>${c.pl.map(p=>esc(p.nm)).join(', ')} · ${c.pl.length}/4명</small></span><span>합류 ▶</span></button>`).join('')}
 function bindJoin(){const L=joinableCarts();document.querySelectorAll('[data-jc]').forEach(b=>b.onclick=()=>{const c=L[+b.dataset.jc];if(c)joinCart(c,false)})}
 function resumeRun(r){
- st.course=r.course;resetRound();st.card=fixCard(r.card);st.stats=Object.assign(st.stats,r.stats||{});st.tutDone=true;FLAGS.checked=true;FLAGS.changed=true;P.bag=false;
+ st.course=r.course;resetRound();st.card=fixCard(r.card);st.stats=Object.assign(st.stats,r.stats||{});st.mullN=+r.mu||0;st.mullHole=+r.mh||0;st.tutDone=true;FLAGS.checked=true;FLAGS.changed=true;P.bag=false;
  const same=r.holeNo===st.card.length+1&&r.strokes>0,restore=()=>{if(!same)return;st.strokes=r.strokes;Object.assign(st.ball,{x:+r.ball.x,y:+r.ball.y,z:0,vx:0,vy:0,vz:0,air:false});newShot()};
  if(r.hd&&r.holeNo===st.card.length+1&&st.card.length<17){skipCard(st.card.length,clamp(+r.hd.s||1,1,20),String(r.hd.nm||''));r.strokes=0}
  st.holeNo=st.card.length+1;
@@ -1451,7 +1451,7 @@ const SCN={
  wc:{w:400,top:'#3a4048',floor:'#c8ccd0',y0:150,y1:208}
 };
 const TIPS=['오늘 그린 엄청 빠르대요. 백돌이는 조심~','드라이버는 힘 빼고! 파워 100%만 넘기지 마요','벙커에선 샌드웨지! 다른 채로 치면 거리 확 줄어요','양파만 면하자… 그게 우리 목표죠'];
-function resetRound(){st.tutDone=false;st.tut=0;st.holes=courseHoles(st.course.name);st.holeNo=1;st.card=[];st.stats={longest:0,nearest:99,birdies:0,eagles:0,pars:0,hio:0}}
+function resetRound(){st.mullN=0;st.mullHole=0;st.mullSnap=null;st.tutDone=false;st.tut=0;st.holes=courseHoles(st.course.name);st.holeNo=1;st.card=[];st.stats={longest:0,nearest:99,birdies:0,eagles:0,pars:0,hio:0}}
 function hotspots(){
  if(scene==='front')return[
   {x:285,y:166,label:'입장',fn:enterLobby},
@@ -1935,7 +1935,15 @@ function render(){
 }
 
 /* ===== HUD ===== */
-function hud(){
+const MULL_MAX=3;
+function mullLeft(){return isDev()?Infinity:Math.max(0,MULL_MAX-(st.mullN||0))}
+function mullState(){const m=st.mullSnap;if(st.mode!=='aim'||!m||m.hole!==st.holeNo||st.tut)return {ok:false,why:'샷을 친 다음에 쓸 수 있어요'};
+ if(!isDev()&&st.mullHole===st.holeNo)return {ok:false,why:'멀리건은 한 홀에 한 번만 쓸 수 있어요'};if(mullLeft()<=0)return {ok:false,why:'이번 라운드 멀리건을 다 썼어요 (18홀 3번)'};return {ok:true}}
+function doMulligan(){const ms=mullState();if(!ms.ok){popup(ms.why,'bad small',1600);return}const m=st.mullSnap,b=st.ball;
+ b.x=m.x;b.y=m.y;b.z=0;b.vx=b.vy=b.vz=0;b.air=false;b.first=false;st.trail=[];st.strokes=m.strokes;st.holeOB=m.holeOB;st.puttLen=m.puttLen;st.stats.longest=m.longest;st.stats.nearest=m.nearest;
+ st.mullSnap=null;st.mullHole=st.holeNo;if(!isDev())st.mullN=(st.mullN||0)+1;st.pose='address';newShot();SFX.coin&&SFX.coin();
+ $('#pops').innerHTML='';popup('멀리건!','good',1800);later(.5,()=>popup(isDev()?'개발자 무제한':`남은 멀리건 ${mullLeft()}번`,'small',1600));try{const ai=(st.group||[]).findIndex(a=>a.kind!=='net');if(ai>=0)bubble(ai,'멀리건 봐줄게요~ 이번엔 잘 쳐요♥',2.6)}catch(e){}saveRun()}
+function hud(){{const mb=$('#mullBtn');if(mb){const L=mullLeft();mb.textContent=isDev()?'멀리건 ∞':`멀리건 ${L}`;mb.style.opacity=mullState().ok?1:.45}}
  const golf=HO&&!['scene','create','cut','done'].includes(st.mode);
  if(!golf){$('#hudL').innerHTML=st.mode==='scene'?`<b>${esc(LOOK.name)}</b> <span style="color:#80e0ff">[${gradeOf().n}]</span>${ACC.id?'':' (연습)'}${FLAGS.checked?` · 락커 ${FLAGS.locker}`:''}${ACC.id&&mailUnread()?` · <span style="color:#ffe040">📮${mailUnread()}</span>`:''}<br>${moneyTxt()}G${whoHTML(6)}`:'';$('#hudR').innerHTML=st.mode==='scene'?({front:'클럽하우스 앞',lobby:'로비',locker:'남자 락커룸',lockerF:'여자 락커룸',rest:'레스토랑 엘도라도',bathM:'남탕',bathF:'여탕',wc:'화장실'})[scene]:'';return}
  const c=CLUBS[st.club],d=dist(st.ball,HO.pin),lf=lieF(st.club,st.lie);
@@ -2003,7 +2011,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='3.21';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='3.22';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
@@ -2021,6 +2029,7 @@ $('#muteBtn').textContent=bgm.muted?'BGM 꺼짐':'BGM 켜짐';
 down($('#clubPrev'),()=>changeClub(-1));down($('#clubNext'),()=>changeClub(1));down($('#shotBtn'),shotPress);
 down($('#viewBtn'),()=>{st.overview=!st.overview;$('#viewBtn').classList.toggle('on',st.overview)});
 down($('#aBtn'),()=>{ac();interact()});
+$('#mullBtn').onclick=doMulligan;
 for(const[id,d]of[['#aimL',-1],['#aimR',1]]){const el=$(id);down(el,()=>{st.aimHold=d;st.aimHoldT=0});for(const ev of['pointerup','pointerleave','pointercancel'])el.addEventListener(ev,()=>{if(st.aimHold===d)st.aimHold=0})}
 document.querySelectorAll('#dpad .btn').forEach(el=>{const k=el.dataset.d;down(el,()=>{held[k]=1;ac()});for(const ev of['pointerup','pointerleave','pointercancel'])el.addEventListener(ev,()=>held[k]=0)});
 function canvasXY(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
@@ -2103,7 +2112,7 @@ if(window.__inapp){const box=$('#inapp');setTimeout(()=>box.classList.remove('hi
  $('#inappStay').onclick=()=>box.classList.add('hidden')}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 requestAnimationFrame(loop);
-window.__G={KV,listAccounts,drawGolfer,awardHole,FRONTDESK,AI_PRESET,LNPC_L,simAI,get NET(){return NET},openBill,payBill,listAccounts,pastGP,gradeOf,getGP,showRecords,npcTalk,npcPos,LNPC,openLooks,casualOf,changeClub,simRound,resetRound,get ACC(){return ACC},get LOOK(){return LOOK},getMoney,accHist,waitPos,callWaiter,get WO(){return WO},saveRun,loadRun,resumeRun,joinCart,joinableCarts,netMembers,netCatchUp,get scene(){return scene},netQueue,netSync,queueList,activeCarts,mEvent,missions,getMoney,addMoney,openShop,bubble,SPINS,puttRec,updateAI,checkHoleEnd,holeOut,penalty,specialTee,startCut,finalResult,courseHoles,st,FLAGS,P,hotspots,interact,openStart,shotPress,dist,get HO(){return HO},CLUBS,TNAME,reach,goScene,stTee};
+window.__G={KV,doMulligan,mullState,listAccounts,drawGolfer,awardHole,FRONTDESK,AI_PRESET,LNPC_L,simAI,get NET(){return NET},openBill,payBill,listAccounts,pastGP,gradeOf,getGP,showRecords,npcTalk,npcPos,LNPC,openLooks,casualOf,changeClub,simRound,resetRound,get ACC(){return ACC},get LOOK(){return LOOK},getMoney,accHist,waitPos,callWaiter,get WO(){return WO},saveRun,loadRun,resumeRun,joinCart,joinableCarts,netMembers,netCatchUp,get scene(){return scene},netQueue,netSync,queueList,activeCarts,mEvent,missions,getMoney,addMoney,openShop,bubble,SPINS,puttRec,updateAI,checkHoleEnd,holeOut,penalty,specialTee,startCut,finalResult,courseHoles,st,FLAGS,P,hotspots,interact,openStart,shotPress,dist,get HO(){return HO},CLUBS,TNAME,reach,goScene,stTee};
 }
 </script>
 </body>
