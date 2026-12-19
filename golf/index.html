@@ -1123,8 +1123,17 @@ function netRoundLobby(){if(!NET.room||!st.net||!st.course)return;const now=perf
 const KV={mq:null,NS:'nsgb1/acct/',wait:{},subs:{},onMsg(topic,txt,ret){const w=this.wait[topic];if(w){w.v=txt;w.done&&w.done()}for(const f in this.subs){if(topicMatch(f,topic))this.subs[f](topic,txt,ret)}},
  resub(){if(!this.mq)return;for(const f in this.subs)this.mq.subscribe(f,{qos:1})},
  get(topic,ms=2600){return new Promise(res=>{if(!this.mq||!this.mq.connected)return res(undefined);const w={v:null};this.wait[topic]=w;let fin=false;const end=()=>{if(fin)return;fin=true;clearTimeout(to);delete this.wait[topic];try{this.mq.unsubscribe(topic)}catch(e){}res(w.v)};w.done=()=>setTimeout(end,60);const to=setTimeout(end,ms);this.mq.subscribe(topic,{qos:1})})},
- put(topic,obj){if(!this.mq||!this.mq.connected)return false;this.mq.publish(topic,obj==null?'':JSON.stringify(obj),{qos:1,retain:true});return true},
+ put(topic,obj){const pl=obj==null?'':JSON.stringify(obj);try{AX.put(topic,pl)}catch(e){}const m=topic.match(/\/u\/([0-9a-f]+)$/);if(m&&obj)accLocal(m[1],obj);if(!this.mq||!this.mq.connected)return false;this.mq.publish(topic,pl,{qos:1,retain:true});return true},
  sub(f,cb){this.subs[f]=cb;if(this.mq&&this.mq.connected)this.mq.subscribe(f,{qos:1})}};
+const AX={cl:[],init(){if(this.cl.length||typeof mqtt==='undefined'||/[?&]broker=/.test(location.search))return;const ALL=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];ALL.forEach((u,i)=>{try{const c=mqtt.connect(u,{clientId:'gbax'+i+Math.random().toString(36).slice(2,9),clean:true,keepalive:30,reconnectPeriod:4000,connectTimeout:8000});c._w={};c.on('message',(t,b)=>{const w=c._w[t];if(w)w(b.toString())});this.cl.push(c)}catch(e){}})},
+ ready(ms=5000){this.init();if(!this.cl.length)return Promise.resolve(0);return new Promise(r=>{const t0=Date.now(),f=()=>{if(this.cl.length&&this.cl.every(c=>c.connected)||Date.now()-t0>ms)return r(this.cl.filter(c=>c.connected).length);setTimeout(f,200)};f()})},
+ getOne(c,topic,ms){return new Promise(res=>{let v=null,fin=false;const end=()=>{if(fin)return;fin=true;clearTimeout(to);delete c._w[topic];try{c.unsubscribe(topic)}catch(e){}res(v)};c._w[topic]=x=>{v=x;setTimeout(end,60)};const to=setTimeout(end,ms);c.subscribe(topic,{qos:1})})},
+ async getAll(topic,ms=4000){await this.ready();return Promise.all(this.cl.filter(c=>c.connected).map(c=>this.getOne(c,topic,ms)))},
+ put(topic,payload){this.init();for(const c of this.cl){try{if(c.connected)c.publish(topic,payload,{qos:1,retain:true});else c.once('connect',()=>c.publish(topic,payload,{qos:1,retain:true}))}catch(e){}}}};
+function accLocal(key,rec){try{if(rec===undefined){const r=localStorage.getItem('gunbaek_acc_'+key);return r?JSON.parse(r):null}localStorage.setItem('gunbaek_acc_'+key,JSON.stringify(rec))}catch(e){return null}}
+async function accFetch(topic,key){const [main,alt]=await Promise.all([KV.get(topic,4000),AX.getAll(topic)]);const raws=[main,...alt];let best=null;const P=x=>{try{return x?JSON.parse(x):null}catch(e){return null}};
+ for(const r of raws.map(P))if(r&&r.h&&(!best||(+r.t||0)>(+best.t||0)))best=r;const loc=accLocal(key);if(loc&&loc.h&&(!best||(+loc.t||0)>(+best.t||0)))best=loc;
+ if(best){const txt=JSON.stringify(best);if(raws.some(x=>{const r=P(x);return !r||(+r.t||0)<(+best.t||0)})){KV.put(topic,best)}accLocal(key,best)}return best}
 function topicMatch(f,t){const a=f.split('/'),b=t.split('/');for(let i=0;i<a.length;i++){if(a[i]==='#')return true;if(a[i]!=='+'&&a[i]!==b[i])return false}return a.length===b.length}
 async function sha(t){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const ACC={mode:'in',id:null,key:null,rec:null,mail:{},st:null};
@@ -1140,12 +1149,15 @@ async function accSubmit(){
  if(!await accReady())return E('서버에 연결하지 못했어요. 인터넷 확인 후 다시, 또는 "로그인 없이 연습"');
  const key=await accKey(id),h=await sha('gbpw|'+id.toLowerCase()+'|'+pin),topic=KV.NS+'u/'+key;
  $('#err').textContent=ACC.mode==='up'?'아이디 확인 중…':'로그인 중…';
- const raw=await KV.get(topic);let rec=null;try{rec=raw?JSON.parse(raw):null}catch(e){}
+ let rec=await accFetch(topic,key);
  if(ACC.mode==='up'){
   if(rec)return E('이미 있는 아이디예요. 다른 이름을 써 주세요.');
-  LOOK.name=id;rec={v:1,id,h,gp:0,gpv:1,look:{...LOOK},money:3000,owned:[],rec:{},best:{},hist:[],ct:Date.now(),t:Date.now()};
-  try{['gunbaek_money','gunbaek_owned','gunbaek_rec','gunbaek_best','gunbaek_run','gunbaek_gp'].forEach(k=>localStorage.removeItem(k))}catch(e){}
-  KV.put(topic,rec);popup(`${id} 캐릭터 등록 완료!`,'good small',2000);ACC._new=1}
+  let same=false;try{same=(localStorage.getItem('gunbaek_lastid')||'').toLowerCase()===id.toLowerCase()}catch(e){}
+  if(same){const J=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};let lk={};try{lk=JSON.parse(localStorage.getItem('gunbaek_look_v2')||'{}')}catch(e){}if(lk&&typeof lk==='object')Object.assign(LOOK,lk);LOOK.name=id;
+   rec={v:1,id,h,gp:+(localStorage.getItem('gunbaek_gp')||0),gpv:1,look:{...LOOK},money:+(localStorage.getItem('gunbaek_money')||3000),owned:J('gunbaek_owned',[]),rec:J('gunbaek_rec',{}),best:J('gunbaek_best',{}),hist:[],ct:Date.now(),t:Date.now()};ACC._restored=1}
+  else{LOOK.name=id;rec={v:1,id,h,gp:0,gpv:1,look:{...LOOK},money:3000,owned:[],rec:{},best:{},hist:[],ct:Date.now(),t:Date.now()};
+  try{['gunbaek_money','gunbaek_owned','gunbaek_rec','gunbaek_best','gunbaek_run','gunbaek_gp'].forEach(k=>localStorage.removeItem(k))}catch(e){}}
+  KV.put(topic,rec);popup(ACC._restored?`${id} 이 기기에 남은 기록으로 복구 완료!`:`${id} 캐릭터 등록 완료!`,'good small',2600);if(ACC._restored){ACC._restored=0;ACC.id=LOOK.name;ACC.key=key;ACC.h=h;ACC.rec=rec;ACC.topic=topic;try{localStorage.setItem('gunbaek_lastid',LOOK.name)}catch(e){}$('#startBtn').disabled=false;$('#err').textContent='';mailInit();enterClub();return}ACC._new=1}
  else{
   if(!rec)return E('없는 아이디예요. "새 캐릭터 등록"으로 만들어 주세요.');
   if(rec.h!==h)return E('비밀번호가 맞지 않아요.');
@@ -1184,7 +1196,7 @@ function mailRender(){$('#mailSub').textContent=`${ACC.id} · 안 읽은 쪽지 
   document.querySelectorAll('[data-mto]').forEach(b=>b.onclick=()=>{$('#mailTo').value=b.dataset.mto})}}
 async function mailSend(){const to=$('#mailTo').value.trim(),m=$('#mailTx').value.replace(/\s+/g,' ').trim().slice(0,60),E=t=>{$('#mailErr').textContent=t;$('#mailSend').disabled=false};
  if(!to||!/^[가-힣a-zA-Z0-9]{2,10}$/.test(to))return E('받는 사람 아이디를 확인해 주세요');if(!m)return E('내용을 적어 주세요');
- $('#mailSend').disabled=true;$('#mailErr').textContent='보내는 중…';const key=await accKey(to),raw=await KV.get(KV.NS+'u/'+key);if(!raw)return E('없는 아이디예요');
+ $('#mailSend').disabled=true;$('#mailErr').textContent='보내는 중…';const key=await accKey(to),raw=await accFetch(KV.NS+'u/'+key,key);if(!raw)return E('없는 아이디예요');
  const mid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);KV.put(KV.NS+'m/'+key+'/'+mid,{f:ACC.id,m,t:Date.now()});
  $('#mailTx').value='';E('');popup(`${to}님께 쪽지를 보냈어요`,'good small',1800);SFX.set();mailTab='in';mailRender()}
 document.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{mailTab=b.dataset.mt;mailRender()});
@@ -1987,7 +1999,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='3.19';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='3.20';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
@@ -2087,7 +2099,7 @@ if(window.__inapp){const box=$('#inapp');setTimeout(()=>box.classList.remove('hi
  $('#inappStay').onclick=()=>box.classList.add('hidden')}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 requestAnimationFrame(loop);
-window.__G={drawGolfer,awardHole,FRONTDESK,AI_PRESET,LNPC_L,simAI,get NET(){return NET},openBill,payBill,listAccounts,pastGP,gradeOf,getGP,showRecords,npcTalk,npcPos,LNPC,openLooks,casualOf,changeClub,simRound,resetRound,get ACC(){return ACC},get LOOK(){return LOOK},getMoney,accHist,waitPos,callWaiter,get WO(){return WO},saveRun,loadRun,resumeRun,joinCart,joinableCarts,netMembers,netCatchUp,get scene(){return scene},netQueue,netSync,queueList,activeCarts,mEvent,missions,getMoney,addMoney,openShop,bubble,SPINS,puttRec,updateAI,checkHoleEnd,holeOut,penalty,specialTee,startCut,finalResult,courseHoles,st,FLAGS,P,hotspots,interact,openStart,shotPress,dist,get HO(){return HO},CLUBS,TNAME,reach,goScene,stTee};
+window.__G={KV,drawGolfer,awardHole,FRONTDESK,AI_PRESET,LNPC_L,simAI,get NET(){return NET},openBill,payBill,listAccounts,pastGP,gradeOf,getGP,showRecords,npcTalk,npcPos,LNPC,openLooks,casualOf,changeClub,simRound,resetRound,get ACC(){return ACC},get LOOK(){return LOOK},getMoney,accHist,waitPos,callWaiter,get WO(){return WO},saveRun,loadRun,resumeRun,joinCart,joinableCarts,netMembers,netCatchUp,get scene(){return scene},netQueue,netSync,queueList,activeCarts,mEvent,missions,getMoney,addMoney,openShop,bubble,SPINS,puttRec,updateAI,checkHoleEnd,holeOut,penalty,specialTee,startCut,finalResult,courseHoles,st,FLAGS,P,hotspots,interact,openStart,shotPress,dist,get HO(){return HO},CLUBS,TNAME,reach,goScene,stTee};
 }
 </script>
 </body>
