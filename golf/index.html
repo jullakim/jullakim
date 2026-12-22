@@ -1152,7 +1152,7 @@ async function accSubmit(){
  $('#err').textContent=ACC.mode==='up'?'아이디 확인 중…':'로그인 중…';
  let rec=await accFetch(topic,key);
  if(ACC.mode==='up'){
-  if(rec)return E('이미 있는 아이디예요. 다른 이름을 써 주세요.');
+  if(rec){const pin=$('#pinIn').value;document.querySelector('[data-ac="in"]').click();$('#nameIn').value=id;$('#pinIn').value=pin;return E('이미 등록된 아이디예요. 로그인 탭으로 바꿨어요 — 원래 비밀번호로 로그인하세요.')}
   let same=false;try{same=(localStorage.getItem('gunbaek_lastid')||'').toLowerCase()===id.toLowerCase()}catch(e){}
   if(same){const J=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};let lk={};try{lk=JSON.parse(localStorage.getItem('gunbaek_look_v2')||'{}')}catch(e){}if(lk&&typeof lk==='object')Object.assign(LOOK,lk);LOOK.name=id;
    rec={v:1,id,h,gp:+(localStorage.getItem('gunbaek_gp')||0),gpv:1,look:{...LOOK},money:+(localStorage.getItem('gunbaek_money')||3000),owned:J('gunbaek_owned',[]),rec:J('gunbaek_rec',{}),best:J('gunbaek_best',{}),hist:[],ct:Date.now(),t:Date.now()};ACC._restored=1}
@@ -2029,7 +2029,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='3.23';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='3.24';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
