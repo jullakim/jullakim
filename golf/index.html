@@ -347,7 +347,7 @@ const gradeBonus=i=>(i-2)*5;
 function holeHumans(){return st.net?Math.min(4,1+(st.group||[]).filter(a=>a.kind==='net'&&!a.left).length):1}
 function holeAIs(){return st.net?0:(st.group||[]).filter(a=>a.kind!=='net').length}
 function awardHole(){const hum=holeHumans(),add=(hum*.5+holeAIs()*.1)/18,g0=gradeOf(),np=Math.round((getGP()+add)*1e6)/1e6;try{localStorage.setItem('gunbaek_gp',String(np))}catch(e){}st.roundGP=(st.roundGP||0)+add;
- const g1=gradeOf(np);if(g1.i>g0.i)later(3.5,()=>{popup(`🎉 등급 UP! ${g0.n} → ${g1.n} · 비거리 +5m`,'good',3600);SFX.fan&&SFX.fan()});if(st.card.length%3===0&&typeof accSave==='function')accSave()}
+ const g1=gradeOf(np);if(g1.i>g0.i){later(3.5,()=>{popup(`🎉 등급 UP! ${g0.n} → ${g1.n} · 비거리 +5m`,'good',3600);SFX.fan&&SFX.fan()});try{const o=JSON.parse(localStorage.getItem('gunbaek_promo')||'null');localStorage.setItem('gunbaek_promo',JSON.stringify({from:o?o.from:g0.n,fi:o?o.fi:g0.i,to:g1.n,ti:g1.i}))}catch(e){}}if(st.card.length%3===0&&typeof accSave==='function')accSave()}
 function pastGP(hist,rounds){const H=Array.isArray(hist)?hist:[];let p=0;for(const h of H){const n=+(h&&h.n)||0;p+=n<=0?.5:Math.min(4,n)*.5}p+=Math.max(0,(+rounds||0)-H.length)*.5;return Math.round(p*100)/100}
 function localGPMigrate(){try{if(localStorage.getItem('gunbaek_gpv')==='1')return;const c=pastGP([],loadRec().rounds),v=Math.max(getGP(),c);localStorage.setItem('gunbaek_gp',String(v));localStorage.setItem('gunbaek_gpv','1');if(c>0)setTimeout(()=>popup(`지난 라운드 ${loadRec().rounds}회 반영 · 등급 ${gradeOf(v).n}`,'good small',2600),1500)}catch(e){}}
 const clubTot=(ci,b)=>{const c=CLUBS[ci],d=b&&b.fem?c.f:c.c;return c.putt?d:Math.max(20,d+(b&&b.gr!=null?gradeBonus(b.gr):0))};
@@ -1499,6 +1499,10 @@ function hotspots(){
   {x:230,y:152,label:'파우더룸',fn:()=>openLooks(false)}];
 }
 function nearHot(){let best=null,bd=26;for(const h of hotspots()){const d=Math.hypot(h.x-P.x,(h.y-P.y)*1.4);if(d<bd){bd=d;best=h}}return best}
+function promoCheck(){if(scene!=='lobby'||st.mode!=='scene'||st.fadeDir||st.promoShown)return;const d=$('#dlg');if(d&&!d.classList.contains('hidden'))return;let pr=null;try{pr=JSON.parse(localStorage.getItem('gunbaek_promo')||'null')}catch(e){}if(!pr)return;
+ st.promoShown=1;try{localStorage.removeItem('gunbaek_promo')}catch(e){}const up=Math.max(1,(pr.ti||0)-(pr.fi||0)),bon=gradeBonus(pr.ti||0);
+ SFX.fan&&SFX.fan();try{clap()}catch(e){}st.shake=5;popup(`🏆 ${pr.to} 승급!`,'good',3600);
+ setTimeout(()=>{talk('🎉 승급을 축하해요!',`${LOOK.name||'플레이어'}님, 이번 라운드로\n${pr.from} → ${pr.to} 등급이 되었어요!\n\n비거리 보정: ${bon>=0?'+':''}${bon}m (백돌이 기준)${up>1?`\n한 번에 ${up}단계 승급!`:''}\n\n로비 기록실에서 다음 등급까지 남은 포인트를 볼 수 있어요.`,[{t:'고마워요!',fn:()=>{st.promoShown=0}}])},700)}
 function goScene(n,pos){if(st.fadeDir)return;st.fadeDir=1;SFX.door();st.fadeCb=()=>{scene=n;P.x=pos.x;P.y=pos.y;P.tx=null;P.pending=null;sceneT=0}}
 function say(t){P.bubble=t;P.bubbleT=2.2;SFX.talk()}
 let dlgOpen=false;
@@ -1722,7 +1726,7 @@ function drawRest(t){
  txt('◀ 로비',26,206,'#fff',9);
 }
 function drawKey(x,y){rr(x-3,y-3,6,6,'#f8d040');rr(x-1,y-1,2,2,'#7a5a10');rr(x+3,y-1,8,2,'#f8d040');rr(x+8,y+1,2,3,'#f8d040');rr(x+5,y+1,2,2,'#f8d040')}
-function sceneUpdate(dt){
+function sceneUpdate(dt){promoCheck();
  netLobbyPresence();if(scene==='rest'){waiterTick();billWatch()}
  sceneT+=dt;
  if(intro){intro.t+=dt;if(intro.t>2.4&&!intro.done){intro.done=true;P.visible=true;SFX.door();say('오늘은 백돌이 탈출!')}return}
@@ -2029,7 +2033,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='3.24';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='3.25';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
@@ -2130,7 +2134,7 @@ if(window.__inapp){const box=$('#inapp');setTimeout(()=>box.classList.remove('hi
  $('#inappStay').onclick=()=>box.classList.add('hidden')}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 requestAnimationFrame(loop);
-window.__G={KV,devRecover,doMulligan,mullState,listAccounts,drawGolfer,awardHole,FRONTDESK,AI_PRESET,LNPC_L,simAI,get NET(){return NET},openBill,payBill,listAccounts,pastGP,gradeOf,getGP,showRecords,npcTalk,npcPos,LNPC,openLooks,casualOf,changeClub,simRound,resetRound,get ACC(){return ACC},get LOOK(){return LOOK},getMoney,accHist,waitPos,callWaiter,get WO(){return WO},saveRun,loadRun,resumeRun,joinCart,joinableCarts,netMembers,netCatchUp,get scene(){return scene},netQueue,netSync,queueList,activeCarts,mEvent,missions,getMoney,addMoney,openShop,bubble,SPINS,puttRec,updateAI,checkHoleEnd,holeOut,penalty,specialTee,startCut,finalResult,courseHoles,st,FLAGS,P,hotspots,interact,openStart,shotPress,dist,get HO(){return HO},CLUBS,TNAME,reach,goScene,stTee};
+window.__G={KV,promoCheck,devRecover,doMulligan,mullState,listAccounts,drawGolfer,awardHole,FRONTDESK,AI_PRESET,LNPC_L,simAI,get NET(){return NET},openBill,payBill,listAccounts,pastGP,gradeOf,getGP,showRecords,npcTalk,npcPos,LNPC,openLooks,casualOf,changeClub,simRound,resetRound,get ACC(){return ACC},get LOOK(){return LOOK},getMoney,accHist,waitPos,callWaiter,get WO(){return WO},saveRun,loadRun,resumeRun,joinCart,joinableCarts,netMembers,netCatchUp,get scene(){return scene},netQueue,netSync,queueList,activeCarts,mEvent,missions,getMoney,addMoney,openShop,bubble,SPINS,puttRec,updateAI,checkHoleEnd,holeOut,penalty,specialTee,startCut,finalResult,courseHoles,st,FLAGS,P,hotspots,interact,openStart,shotPress,dist,get HO(){return HO},CLUBS,TNAME,reach,goScene,stTee};
 }
 </script>
 </body>
