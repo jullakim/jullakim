@@ -725,9 +725,9 @@ function simRound(P0){const pr=Object.assign({pE:4,pI:97,eS:6,putP:5,putE:5,fem:
 const gauss=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return(u-3)/1.2};
 const LNPC_L={seoa:{gender:'F',vneck:1,skin:'#fadcc4',hairM:'#1a1014',hairF:'#1a1014',hs:'long',eye:'big',shirt:'#f8f8f8',sleeve:'short',bottom:'mini',pants:'#2fa04a',capType:'visor',cap:'#f8f8f8',glove:'#fafafa',shoes:'#f4f4f4'},harin:{gender:'F',vneck:1,skin:'#f8d6bc',hairM:'#8a4a20',hairF:'#8a4a20',hs:'wave',eye:'big',shirt:'#202030',sleeve:'short',bottom:'mini',pants:'#f4f4f4',capType:'none',cap:'#000',glove:'#fafafa',shoes:'#f4f4f4'}};
 const AI_PRESET=[
- {name:'서아',tag:'로비 골퍼',skill:.22,col:'#ff80c0',look:{...LNPC_L.seoa}},
- {name:'하린',tag:'로비 골퍼',skill:.12,col:'#ffb040',look:{...LNPC_L.harin}},
- {name:'미미',tag:'프론트 직원',skill:.04,col:'#c080ff',look:{...FRONTDESK,capType:'visor',cap:'#18181f',glove:'#fafafa',shoes:'#f4f4f4'}}];
+ {name:'서아',tag:'로비 골퍼',skill:.62,col:'#ff80c0',look:{...LNPC_L.seoa}},
+ {name:'하린',tag:'로비 골퍼',skill:.45,col:'#ffb040',look:{...LNPC_L.harin}},
+ {name:'미미',tag:'프론트 직원',skill:.3,col:'#c080ff',look:{...FRONTDESK,capType:'visor',cap:'#18181f',glove:'#fafafa',shoes:'#f4f4f4'}}];
 function makeGroup(){return AI_PRESET.map(p=>({...p,card:[],ball:null,side:{x:0,y:0},strokes:0,done:true}))}
 /* AI 샷 오차 모델 (평균 90~100타 목표) */
 function aiShot(b,ci,lie,skill){const k=1-skill;
@@ -2039,7 +2039,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='3.27';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='3.28';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
