@@ -24,7 +24,9 @@ if(!k)try{k=localStorage.getItem('slam.key')||''}catch(e){}
 if(!/^[\w-]{22}$/.test(k)){say('초대 링크로만 들어올 수 있어요. 받은 링크를 끝까지 복사했는지 확인해 주세요.',1);return}
 if(!window.crypto||!crypto.subtle){say('이 브라우저에서는 열 수 없어요. 크롬이나 사파리로 열어 주세요.',1);return}
 const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0));
-let buf;try{const gz='DecompressionStream' in window,f=gz?D.gz:D.raw,r=await fetch(f.n);if(!r.ok)throw 0;
+let buf;try{const gz='DecompressionStream' in window,f=gz?D.gz:D.raw,r=await fetch(f.n);
+  /* an old copy of this page points at a file that an update replaced: fetch the page itself again, once */
+  if(!r.ok){let o='';try{o=sessionStorage.getItem('slam.re');sessionStorage.setItem('slam.re',f.n)}catch(e){o=Q.get('v')?f.n:''}if(o!==f.n){const u=new URL(here);u.searchParams.set('v',Date.now().toString(36));location.replace(u.href);return}throw 0}
   if(r.body&&r.body.getReader){const rd=r.body.getReader(),a=new Uint8Array(f.s);let o=0;for(;;){const {done,value}=await rd.read();if(done)break;if(o+value.length>a.length)throw 0;a.set(value,o);o+=value.length;bar.style.width=(o/f.s*100).toFixed(1)+'%'}if(o!==f.s)throw 0;buf=a}else buf=new Uint8Array(await r.arrayBuffer());
   const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);let p;try{p=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.subarray(0,12)},key,buf.subarray(12))}catch(e){try{localStorage.removeItem('slam.key')}catch(_){}say('이 링크로는 열 수 없어요. 초대한 사람에게 링크를 다시 받아 주세요.',1);return}
   if(gz)p=await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();buf=new Uint8Array(p)}
@@ -33,7 +35,7 @@ try{localStorage.setItem('slam.key',k)}catch(e){}
 const n=new DataView(buf.buffer).getUint32(0),M=JSON.parse(new TextDecoder().decode(buf.subarray(4,4+n))),F={};let o=4+n;for(const f of M.files){F[f.p]=URL.createObjectURL(new Blob([buf.subarray(o,o+f.s)],{type:f.t}));o+=f.s}
 const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k+'|room')));
 window.SHF=F;window.SHLINK={code,room:[...h.slice(0,8)].map(x=>x.toString(16).padStart(2,'0')).join(''),url:c=>location.origin+location.pathname+'#k='+k+(c&&c!=='1'?'&r='+encodeURIComponent(c):'')};
-if(!H.get('k'))history.replaceState(null,'',location.pathname+location.search+'#k='+k+(code?'&r='+encodeURIComponent(code):''));
+Q.delete('v');const qs=Q.toString()?'?'+Q:'';if(!H.get('k')||/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+qs+'#k='+k+(code?'&r='+encodeURIComponent(code):''));
 const st=document.createElement('style');st.textContent=M.css.replace(/url\((assets\/[^)]+)\)/g,(m,p)=>'url('+F[p]+')');document.querySelector('style').remove();document.head.append(st);document.body.innerHTML=M.body;
 for(const s of M.scripts){const e=document.createElement('script');e.src=F[s];e.async=false;document.body.append(e)}
 })();
