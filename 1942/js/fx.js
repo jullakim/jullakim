@@ -1,7 +1,7 @@
 // 입자(6방향 조명 연기·폭발), 예광탄, 비행운, 화염
-import * as T from '../lib/three.js';
-import {U,GL} from './atmo.js';
-import {loadTex} from './world.js';
+import * as T from '../lib/three.js?v=ea5a7a49';
+import {U,GL} from './atmo.js?v=ea5a7a49';
+import {loadTex} from './world.js?v=ea5a7a49';
 const MAX=2400,R=Math.random;
 export class FX{
   async init(scene){const o={clamp:1};const [a,b,c,d,e,f]=await Promise.all(['boom.webp','boom_b.webp','boomg.webp','boomg_b.webp','puff.webp','puff_b.webp'].map(n=>loadTex(n,o)));

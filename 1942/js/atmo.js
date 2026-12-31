@@ -1,5 +1,5 @@
 // 하늘·대기: 단일 산란을 CPU로 적분해 LUT로 만들고, 모든 셰이더가 같은 LUT로 원경을 흐리게 합니다.
-import * as T from '../lib/three.js';
+import * as T from '../lib/three.js?v=ea5a7a49';
 const PI=Math.PI,W=96,H=48;
 export const TOD={
   s1:{el:38,az:318,sun:21,exp:.45,cov:.62},

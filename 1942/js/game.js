@@ -1,10 +1,10 @@
 // 1942 태평양 전쟁 — 세로 스크롤 비행 슈팅
-import * as T from '../lib/three.js';
-import {U,TOD,setTOD,makeSky,patch} from './atmo.js';
-import * as W from './world.js';
-import {FX} from './fx.js';
-import * as S from './audio.js';
-import * as NT from './net.js';
+import * as T from '../lib/three.js?v=ea5a7a49';
+import {U,TOD,setTOD,makeSky,patch} from './atmo.js?v=ea5a7a49';
+import * as W from './world.js?v=ea5a7a49';
+import {FX} from './fx.js?v=ea5a7a49';
+import * as S from './audio.js?v=ea5a7a49';
+import * as NT from './net.js?v=ea5a7a49';
 const $=i=>document.getElementById(i),PI=Math.PI,R=Math.random,cl=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,k)=>a+(b-a)*k,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},ez=(r,dt)=>1-Math.exp(-r*dt);
 const wrap=a=>((a+PI)%(2*PI)+2*PI)%(2*PI)-PI,fmt=n=>Math.round(n).toLocaleString('en-US');
 const TEST=location.search.includes('test'),touch=matchMedia('(pointer:coarse)').matches||location.search.includes('touch');

@@ -1,6 +1,6 @@
 // 세계: 지형(CDLOD), 바다, 숲, 도시, 도로, 활주로, 구름
-import * as T from '../lib/three.js';
-import {U,GL,patch} from './atmo.js';
+import * as T from '../lib/three.js?v=ea5a7a49';
+import {U,GL,patch} from './atmo.js?v=ea5a7a49';
 export const W=8192,N=2048,S=4;
 const A='assets/';
 let HD,MK,WD; // height Float32, mask bytes, world json
