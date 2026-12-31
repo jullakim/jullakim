@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>Kickoff Legends 26</title>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#06101c">
+<meta property="og:type" content="website"><meta property="og:title" content="Kickoff Legends 26"><meta property="og:description" content="친구와 4 vs 4 온라인 축구. 링크를 누르면 바로 시작돼요 (로그인 없음).">
+<style>
+*{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}html,body{margin:0;overflow:hidden;height:100%;background:#06101c;color:#eef3fb;font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+#gate0{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 30%,#12304a 0%,#06101c 65%)}
+#gate0 b{font-size:34px;line-height:1.1;letter-spacing:.02em}#gate0 b i{color:#f2b33d;font-style:normal}#gate0 .b{width:min(320px,70vw);height:10px;border:2px solid #9fb6d2;border-radius:8px;overflow:hidden}#gate0 .b i{display:block;height:100%;width:0;background:#f2b33d}
+#gate0 p{margin:0;max-width:22em;word-break:keep-all;text-wrap:balance;color:#b9c7da}
+</style>
+</head><body><div id="gate0"><b>KICKOFF<br><i>LEGENDS</i> 26</b><div class="b"><i></i></div><p>경기장 문을 여는 중</p></div>
+<script>
+(async()=>{'use strict';
+const D={"gz": {"n": "12d7e0a9a931.bin", "s": 507168}, "raw": {"n": "5adbbc209b62.bin", "s": 1728247}},G=document.getElementById('gate0'),bar=G.querySelector('i'),say=(t,stop)=>{G.querySelector('p').textContent=t;if(stop){G.querySelector('.b').style.display='none';addEventListener('hashchange',()=>location.reload())}};
+const ua=navigator.userAgent,here=location.href;
+/* chat apps open links in a small built-in window: move to the real browser once */
+if(/KAKAOTALK/i.test(ua)){let once=0;try{once=sessionStorage.getItem('kl.ext');sessionStorage.setItem('kl.ext','1')}catch(e){}if(!once){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(here);await new Promise(r=>setTimeout(r,900))}}
+else if(/Line\//i.test(ua)&&!/openExternalBrowser=1/.test(here)){const u=new URL(here);u.searchParams.set('openExternalBrowser','1');location.replace(u.href);return}
+const H=new URLSearchParams(location.hash.slice(1)),Q=new URLSearchParams(location.search);let k=(H.get('k')||Q.get('k')||'').trim();const code=(H.get('r')||Q.get('r')||'').trim().toUpperCase().slice(0,6);
+if(!k)try{k=localStorage.getItem('kl.key')||''}catch(e){}
+if(!/^[\w-]{22}$/.test(k)){say('초대 링크로만 들어올 수 있어요. 받은 링크를 끝까지 복사했는지 확인해 주세요.',1);return}
+if(!window.crypto||!crypto.subtle){say('이 브라우저에서는 열 수 없어요. 크롬이나 사파리로 열어 주세요.',1);return}
+const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0));
+let buf;try{const gz='DecompressionStream' in window,f=gz?D.gz:D.raw,r=await fetch(f.n);
+  /* an old copy of this page points at a file that an update replaced: fetch the page itself again, once */
+  if(!r.ok){let o='';try{o=sessionStorage.getItem('kl.re');sessionStorage.setItem('kl.re',f.n)}catch(e){o=Q.get('v')?f.n:''}if(o!==f.n){const u=new URL(here);u.searchParams.set('v',Date.now().toString(36));location.replace(u.href);return}throw 0}
+  if(r.body&&r.body.getReader){const rd=r.body.getReader(),a=new Uint8Array(f.s);let o=0;for(;;){const {done,value}=await rd.read();if(done)break;if(o+value.length>a.length)throw 0;a.set(value,o);o+=value.length;bar.style.width=(o/f.s*100).toFixed(1)+'%'}if(o!==f.s)throw 0;buf=a}else buf=new Uint8Array(await r.arrayBuffer());
+  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);let p;try{p=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.subarray(0,12)},key,buf.subarray(12))}catch(e){try{localStorage.removeItem('kl.key')}catch(_){}say('이 링크로는 열 수 없어요. 초대한 사람에게 링크를 다시 받아 주세요.',1);return}
+  if(gz)p=await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();buf=new Uint8Array(p)}
+catch(e){say('게임을 내려받지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.',1);return}
+try{localStorage.setItem('kl.key',k)}catch(e){}
+const n=new DataView(buf.buffer).getUint32(0),M=JSON.parse(new TextDecoder().decode(buf.subarray(4,4+n))),F={};let o=4+n;for(const f of M.files){F[f.p]=URL.createObjectURL(new Blob([buf.subarray(o,o+f.s)],{type:f.t}));o+=f.s}
+const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k+'|room')));
+window.KLF=F;window.KLLINK={code,room:[...h.slice(0,8)].map(x=>x.toString(16).padStart(2,'0')).join(''),url:c=>location.origin+location.pathname+'#k='+k+(c?'&r='+encodeURIComponent(c):'')};
+Q.delete('v');const qs=Q.toString()?'?'+Q:'';if(!H.get('k')||/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+qs+'#k='+k+(code?'&r='+encodeURIComponent(code):''));
+document.querySelector('style').remove();document.body.innerHTML=M.body;
+for(const s of M.scripts){const e=document.createElement('script');e.src=F[s];e.async=false;document.body.append(e)}
+})();
+</script></body></html>
