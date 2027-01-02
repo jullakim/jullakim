@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1a24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>나이스샷! 건백이 2 · 제주 원정기</title>
+<link rel="icon" href="../golf/icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="holeCard"><div class="hn"><b id="hNo">1</b><span>H</span></div><div class="hi"><div id="hName">소나무 길</div><div id="hPar">PAR 4 · 361m</div></div><div class="hs"><div id="hStroke">1타</div><div id="hDist">핀까지 361m</div></div></div>
+  <div id="windBox"><div id="windArrow">➤</div><div id="windTxt">2.1m/s</div></div>
+  <div id="board"></div>
+  <div id="clubBox"><button id="clubPrev" class="cbtn">◀</button><div id="clubInfo"><div id="clubName">드라이버</div><div id="clubDist">250m</div></div><button id="clubNext" class="cbtn">▶</button></div>
+  <div id="lieBox"><span id="lieName">티</span><span id="liePct">100%</span><span id="elev"></span></div>
+  <canvas id="mini" width="180" height="300"></canvas>
+  <div id="topBtns"><button id="btnCard" class="pill">스코어</button><button id="btnMull" class="pill">멀리건 3</button><button id="btnMenu" class="pill">☰</button></div>
+  <div id="aimBox"><button id="aimL" class="abtn">↺</button><button id="aimR" class="abtn">↻</button></div>
+  <div id="gaugeWrap"><div id="gauge"><div id="gZoneL"></div><div id="gZoneR"></div><div class="tick" style="left:calc((15/130)*100%)"></div><div class="tick t25" style="left:calc((40/130)*100%)"></div><div class="tick t25" style="left:calc((65/130)*100%)"></div><div class="tick t25" style="left:calc((90/130)*100%)"></div><div id="gPow"></div><div id="gTarget"></div><div id="gMark"></div><div id="gLbl">탭해서 스윙 시작</div></div></div>
+  <div id="puttInfo" class="hidden"></div>
+  <div id="flyInfo" class="hidden"></div>
+  <div id="pinMark" class="hidden"><i>⚑</i><span id="pinTxt"></span></div>
+</div>
+
+<div id="shotTap"></div>
+<div id="pops"></div>
+
+<!-- dialogue -->
+<div id="dlg" class="hidden"><div id="dlgFace"></div><div id="dlgBody"><div id="dlgName"></div><div id="dlgText"></div></div><div id="dlgNext">▼</div></div>
+<div id="mission" class="hidden"></div>
+<div id="holeIntro" class="hidden"><div class="hi-no">HOLE <b id="hiNo">1</b></div><div class="hi-name" id="hiName"></div><div class="hi-meta" id="hiMeta"></div><div class="hi-skip">탭하면 건너뛰기</div></div>
+
+<!-- screens -->
+<div id="title" class="screen">
+  <div class="tt-wrap">
+    <div class="tt-sub">NICE SHOT! GUNBAEK 2</div>
+    <h1 class="tt-logo"><span>나이스샷!</span><span class="big">건백이 <em>2</em></span></h1>
+    <div class="tt-story">제주 원정기 · 한라 오션 CC</div>
+    <div id="ttHello" class="tt-hello"></div>
+    <div class="tt-btns">
+      <button id="btnStory" class="bigbtn">스토리 시작</button>
+      <button id="btnContinue" class="bigbtn ghost hidden">이어하기</button>
+      <button id="btnPractice" class="bigbtn ghost">홀 연습</button>
+      <a class="tt-link" href="../golf/">← 1편 클럽하우스로</a>
+    </div>
+  </div>
+  <div class="tt-foot">탭 3번 스윙 · 화면 드래그로 조준 · 제주 바람에 주의!</div>
+</div>
+<div id="loading" class="screen hidden"><div class="ld-card"><div id="ldHole">HOLE 1</div><div id="ldName">소나무 길</div><div id="ldPar">PAR 4</div><div class="ld-bar"><i id="ldFill"></i></div></div></div>
+<div id="card" class="screen hidden"><div class="card-in"><h2 id="cardTitle">스코어카드</h2><div id="cardTable"></div><div class="card-btns"><button id="cardClose" class="bigbtn">닫기</button></div></div></div>
+<div id="pick" class="screen hidden"><div class="card-in"><h2>홀 연습</h2><div id="pickList"></div><button id="pickClose" class="bigbtn ghost">뒤로</button></div></div>
+<div id="menu" class="screen hidden"><div class="card-in"><h2>메뉴</h2><div class="menu-col"><button id="mResume" class="bigbtn">계속하기</button><button id="mQuality" class="bigbtn ghost">그래픽: 높음</button><button id="mSound" class="bigbtn ghost">소리: 켜짐</button><button id="mTitle" class="bigbtn ghost">타이틀로</button></div></div></div>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
