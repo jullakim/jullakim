@@ -42,6 +42,12 @@ html,body{margin:0;height:100%;background:#0c0814;color:var(--ui);font-family:'G
 @keyframes pop{0%{transform:scale(2.6);opacity:0}20%{transform:scale(1);opacity:1}80%{transform:scale(1);opacity:1}100%{transform:translateY(-20px);opacity:0}}
 @keyframes pop2{0%{transform:translateY(10px);opacity:0}15%{transform:none;opacity:1}85%{opacity:1}100%{opacity:0}}
 #dlg{position:absolute;left:6px;right:6px;bottom:6px;background:#14101c;border:3px solid #000;box-shadow:inset 0 0 0 2px #5a4478;padding:10px 12px;font-size:14px;line-height:1.5}
+#dlgPic{float:left;width:76px;height:76px;border-radius:10px;object-fit:cover;margin:0 10px 4px 0;border:2px solid #ffd54a;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+#dlgBtns{clear:both}
+#pCard{position:absolute;left:8px;top:64px;display:flex;align-items:center;gap:8px;max-width:78%;background:rgba(20,16,28,.92);border:2px solid #ffa0c8;border-radius:12px;padding:6px 10px 6px 6px;z-index:30;pointer-events:none;transition:opacity .25s,transform .25s;font-size:13px;line-height:1.35;color:#fff}
+#pCard.hide{opacity:0;transform:translateX(-14px)}
+#pCard img{width:54px;height:54px;border-radius:9px;object-fit:cover;flex:none}
+#pCard b{display:block;color:#ffa0c8;font-size:11px}
 #dlg b{color:var(--acc);display:block;font-size:12px;margin-bottom:2px}
 #dlgBtns{display:flex;gap:6px;margin-top:8px;justify-content:flex-end}
 #controls{width:100%;max-width:760px;padding:6px 8px 10px;flex:none}
@@ -147,12 +153,13 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
   <div id="hudL" class="hud"></div>
   <div id="hudR" class="hud"></div>
   <div id="pops"></div>
+  <div id="pCard" class="hide"><img alt=""><div><b></b><span></span></div></div>
   <button id="muteBtn" class="btn sm" style="position:absolute;left:50%;top:4px;transform:translateX(-50%);min-height:28px;padding:2px 8px;font-size:11px;opacity:.85">BGM 켜짐</button>
   <div id="rbtns" class="hidden"><button id="spinBtn" class="btn sm">스핀: 기본</button><button id="emoBtn" class="btn sm">말풍선·채팅</button><button id="mullBtn" class="btn sm">멀리건 3</button></div>
   <div id="emoBar" class="hidden"></div>
   <div id="cutCard" class="hidden"><span id="cutSkip">탭하면 건너뛰기</span><div class="l" id="ccL"></div><div class="r"><canvas id="mini" width="48" height="72"></canvas><div id="ccR"></div></div></div>
   <div id="tutBox" class="hidden"></div>
-  <div id="dlg" class="hidden"><b id="dlgName"></b><div id="dlgText"></div><div id="dlgBtns"></div></div>
+  <div id="dlg" class="hidden"><img id="dlgPic" alt="" class="hidden"><b id="dlgName"></b><div id="dlgText"></div><div id="dlgBtns"></div></div>
  </div>
  <div id="controls">
   <div id="golfCtl" class="hidden">
@@ -998,7 +1005,7 @@ const FLIRT_M=['오늘 같이 라운딩해서 너무 좋아요♥','이따 엘�
 const FLIRT_F=['언니랑 치니까 너무 재밌어요♥','이따 엘도라도에서 수다 떨어요~','언니 오늘 골프웨어 진짜 예쁘다','버디하면 제가 커피 쏠게요!','다음에도 꼭 같이 쳐요~','언니 스윙 영상 찍어도 돼요? ㅎㅎ','이 홀 끝나면 같이 셀카 찍어요♥'];
 function aiFlirt(dt){if(!st.group||st.mode==='cut'||st.holeEnded)return;st.flirtT=(st.flirtT==null?8:st.flirtT)-dt;if(st.flirtT>0)return;st.flirtT=14+Math.random()*12;
  const ais=st.group.map((g,i)=>g.kind==='net'?-1:i).filter(i=>i>=0);if(!ais.length)return;const L=LOOK.gender==='F'?FLIRT_F:FLIRT_M;bubble(ais[Math.floor(Math.random()*ais.length)],L[Math.floor(Math.random()*L.length)],3.2)}
-function bubble(who,text,t=2.2){st.bubs=(st.bubs||[]).filter(b=>b.who!==who);st.bubs.push({who,text,t})}
+function bubble(who,text,t=2.2){st.bubs=(st.bubs||[]).filter(b=>b.who!==who);st.bubs.push({who,text,t});if(who>=0&&st.group&&st.group[who])showPCard(st.group[who].name,text,t+1)}
 function aiReact(kind){if(!st.group)return;const ais=st.group.map((g,i)=>g.kind==='net'?-1:i).filter(i=>i>=0);if(!ais.length)return;const a=ais[Math.floor(Math.random()*ais.length)],L=AIREPLY[kind];later(.6+Math.random()*.6,()=>{if(st.group)bubble(a,L[Math.floor(Math.random()*L.length)])})}
 function drawBubble(x,y,text){ctx.font='9px Galmuri11, monospace';const tw=Math.ceil(ctx.measureText(text).width)+8,bx=clamp(Math.round(x-tw/2),2,W-tw-2),by=Math.round(y);
  ctx.fillStyle='#000';ctx.fillRect(bx-1,by-1,tw+2,14);ctx.fillStyle='#fff';ctx.fillRect(bx,by,tw,12);ctx.fillRect(Math.round(x)-1,by+12,3,2);ctx.fillStyle='#1a1020';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(text,bx+4,by+6)}
@@ -1513,7 +1520,11 @@ function promoCheck(){if(scene!=='lobby'||st.mode!=='scene'||st.fadeDir||st.prom
 function goScene(n,pos){if(st.fadeDir)return;st.fadeDir=1;SFX.door();st.fadeCb=()=>{scene=n;P.x=pos.x;P.y=pos.y;P.tx=null;P.pending=null;sceneT=0}}
 function say(t){P.bubble=t;P.bubbleT=2.2;SFX.talk()}
 let dlgOpen=false;
+const PORT={'미미':'mimi','서아':'seoa','하린':'harin','수진':'sujin','하나':'hana'};
+function portOf(name){name=String(name||'');for(const k in PORT)if(name.includes(k))return 'portraits/'+PORT[k]+'.jpg';return null}
+let pCardT=0;function showPCard(name,text,dur=3){const src=portOf(name),el=$('#pCard');if(!src||!el)return;el.querySelector('img').src=src;el.querySelector('b').textContent=name;el.querySelector('span').textContent=text;el.classList.remove('hide');clearTimeout(pCardT);pCardT=setTimeout(()=>el.classList.add('hide'),dur*1000)}
 function talk(name,text,btns){
+ {const src=portOf(name),pi=$('#dlgPic');if(src){pi.src=src;pi.classList.remove('hidden')}else pi.classList.add('hidden')}
  dlgOpen=true;$('#dlgName').textContent=name;$('#dlgText').textContent='';$('#dlg').classList.remove('hidden');
  const bx=$('#dlgBtns');bx.innerHTML='';
  (btns||[{t:'확인'}]).forEach(b=>{const e=document.createElement('button');e.className='btn sm';e.textContent=b.t;e.onclick=ev=>{ev.stopPropagation();closeDlg();b.fn&&b.fn()};bx.appendChild(e)});
@@ -1521,7 +1532,7 @@ function talk(name,text,btns){
  $('#dlgText').style.whiteSpace='pre-line';
 }
 function closeDlg(){dlgOpen=false;clearInterval(talk.iv);$('#dlg').classList.add('hidden')}
-function mimi(m,d=2.6){window.__mimiM=m;window.__mimiT=st.time+d}
+function mimi(m,d=2.6){window.__mimiM=m;window.__mimiT=st.time+d;showPCard('미미',m,d)}
 function checkin(){
  const N='프런트 · 미미';
  if(FLAGS.checked){mimi('화이팅이에요~♡');return talk(N,`${LOOK.name}님 락커는 ${FLAGS.locker}번이에요! 오늘 버디 꼭 하세요~ ♡`,[{t:'고마워요!'},{t:'미미 씨는 골프 쳐요?',fn:()=>{mimi('헤헤');talk(N,'저는 아직 골린이예요… 퍼팅 연습장에서 몰래 연습해요 ㅎㅎ 나중에 가르쳐 주실래요?',[{t:'물론이죠!',fn:()=>mimi('약속이에요~!')},{t:'저도 백돌이예요 ㅋㅋ',fn:()=>mimi('동지다~!')}])}}])}
@@ -1668,7 +1679,7 @@ function placeOrder(i){const m=MENU[i];if(!m)return;if(getMoney()<(P.tab||0)+m.p
  popup(`${m.n} 주문 완료`,'small',1400);later(4,()=>{if(P.seat&&P.food===-2){P.food=i;SFX.cup();say(m.cup==='coffee'?'커피 향 좋다~':m.dr?'캬~ 시원하다!':'잘 먹겠습니다!')}})}
 function restHot(){if(P.seat)return[{x:P.x,y:P.y,label:P.food===-2?'기다리기':'저기요!',seated:1,fn:()=>{if(P.food===-2)return say('금방 나오겠지…');say('저기요~!');NET.chT=Date.now();NET.chM='저기요~!';waiterCall('저기요')}}];
  const L=RT.map(([x,y],i)=>({x,y:y+14,label:'앉기',fn:()=>sitAt(i)}));
- for(let k=0;k<2;k++){const w=waitPos(k);L.push({x:w.x,y:w.y,label:'대화',fn:()=>{WB[k]={t:st.time+2.6,m:['어서 오세요~ 아무 데나 앉으세요!','오늘 버디 하셨어요?','식사는 앉으시면 주문 받아요~','생맥주 시원해요!'][Math.floor(Math.random()*4)]};SFX.talk()}})}
+ for(let k=0;k<2;k++){const w=waitPos(k);L.push({x:w.x,y:w.y,label:'대화',fn:()=>{WB[k]={t:st.time+2.6,m:['어서 오세요~ 아무 데나 앉으세요!','오늘 버디 하셨어요?','식사는 앉으시면 주문 받아요~','생맥주 시원해요!'][Math.floor(Math.random()*4)]};showPCard(WAITS[k].nm,WB[k].m,2.8);SFX.talk()}})}
  L.push({x:22,y:196,label:'로비',fn:()=>goScene('lobby',{x:530,y:156})});return L}
 function peerBub(p,x,y){NET.chSeen=NET.chSeen||{};const q=p.presence;if(!q||!q.ch||typeof q.ch.m!=='string')return;let s=NET.chSeen[p.peer];
  if(!s||s.t!==q.ch.t){const fresh=!!s||Date.now()-q.ch.t<8000;s=NET.chSeen[p.peer]={t:q.ch.t,until:fresh?st.time+3.5:0}}if(st.time<s.until){if(arguments.length>3)drawBubble(arguments[3],arguments[4]-14,q.ch.m.slice(0,20));else drawBubble(x-scCamX,y+offY-56,q.ch.m.slice(0,20))}}
@@ -2121,7 +2132,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='2.5.0';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek2_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek2_ver',APPVER)}catch(e){}
+const APPVER='2.6.0';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek2_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek2_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
@@ -2228,6 +2239,6 @@ window.__G={KV,roundPoints,awardRound,promoCheck,devRecover,doMulligan,mullState
 }
 </script>
 <script type="importmap">{"imports":{"three":"./three/three.module.min.js"}}</script>
-<script type="module" src="g3d.js?v=2.5.0"></script>
+<script type="module" src="g3d.js?v=2.6.0"></script>
 </body>
 </html>
