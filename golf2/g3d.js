@@ -9,8 +9,8 @@ import { makeHeightTexture, waterMaterial } from './js3d/water.js';
 import { Golfer } from './js3d/golfer.js?v=2.8.0';
 import { GrassField } from './js3d/grass.js';
 import { makeNoise, rng } from './js3d/util.js';
-import { Puppet, atlasKey, getAtlas, drawPuppet2D } from './puppet3d.js?v=2.8.0';
-import { makeRooms } from './rooms3d.js?v=2.8.1';
+import { Puppet, atlasKey, getAtlas, drawPuppet2D } from './puppet3d.js?v=2.9.0';
+import { makeRooms } from './rooms3d.js?v=2.9.0';
 
 const G = { ok: false, active: false, aimLock: null };
 let R, cam, pmrem, shared, sunDir, sunL;
@@ -313,10 +313,13 @@ function golferFor(key, spec) {
   g.seen = true;
   return g;
 }
-function place(g, bx, bz, aim, off = .6) {
-  const dx = Math.cos(aim), dz = Math.sin(aim), right = [-dz, dx];
-  const gx = bx - right[0] * off - dx * .08, gz = bz - right[1] * off - dz * .08;
-  g.root.position.set(gx, G.gh(gx, gz), gz);
+// 골퍼를 세우는 자리: 공 왼쪽에서 공을 보고 서되, 얼굴과 스윙이 보이도록 카메라 쪽으로 조금 돌려 세움
+function place(g, bx, bz, aim, cid) {
+  g.setClub(cid);
+  const ax = Math.cos(aim), az = Math.sin(aim), c = .5, rx = -az, rz = ax;
+  const fx = rx * Math.cos(c) - ax * Math.sin(c), fz = rz * Math.cos(c) - az * Math.sin(c);
+  const gx = bx - fx * g.reach - fz * .018, gz = bz - fz * g.reach + fx * .018;
+  g.root.position.set(gx, G.gh(gx, gz), gz); g.faceYaw = Math.atan2(fx, fz);
 }
 G.draw = function (Sx, api, W, H, dt) {
   const h = Sx.HO; if (!G.ok || !h || !world) return;
@@ -339,24 +342,24 @@ G.draw = function (Sx, api, W, H, dt) {
   for (const g of world.golfers.values()) g.seen = false;
   const me = golferFor('me', { who: 'player', look: Sx.look });
   const cid = Sx.clubId, putt = cid === 'PT', wood = cid === 'DR' || cid === 'W' || cid === 'UT';
-  place(me, Sx.golfer.x, Sx.golfer.y, Sx.aim, putt ? .42 : .6);
+  place(me, Sx.golfer.x, Sx.golfer.y, Sx.aim, cid);
   const gg = Sx.gauge;
   if (Sx.swing && Sx.swing !== me.lastSwing && Sx.time - Sx.swing.t < .5) { me.lastSwing = Sx.swing; me.strike(); }
   else if (Sx.mode === 'gauge' && gg) me.backswing((gg.ph === 1 ? Math.max(0, gg.v) / 100 : (gg.pow || 100) / 100) * (putt ? .3 : 1));
   else if (Sx.mode === 'aim' && me.lastMode !== 'aim') me.address();
   me.lastMode = Sx.mode;
-  me.update(dt, { golf: true, back: true, putt, wood }, cam);
+  me.update(dt, { golf: true, putt, wood, faceYaw: me.faceYaw }, cam);
   // 동반자 (AI·온라인)
   if (Sx.group) Sx.group.forEach((a, i) => {
     if (a.done || a.hidden) return;
     const who = a.kind !== 'net' && NPCWHO[a.name];
     const g = golferFor('g' + i + ':' + a.name, who ? { who } : { who: 'player', look: a.look });
     const onG = api.terrainAt(a.origin.x, a.origin.y) === api.T.GR;
-    place(g, a.origin.x, a.origin.y, a.aim, onG ? .42 : .6);
+    place(g, a.origin.x, a.origin.y, a.aim, onG ? 'PT' : '7I');
     if (a.st === 'flight' || a.pose === 'finish') g.finish();
     else if (a.pose === 'back') g.backswing(onG ? .3 : 1);
     else if (g.swMode !== 'addr') g.address();
-    g.update(dt, { golf: true, back: true, putt: onG }, cam);
+    g.update(dt, { golf: true, putt: onG, faceYaw: g.faceYaw }, cam);
   });
   for (const g of world.golfers.values()) g.root.visible = g.seen;
   // 그림자·잔디

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Golfer } from './js3d/golfer.js?v=2.8.0';
 import { makeSky } from './js3d/sky.js';
-import { Puppet, atlasKey } from './puppet3d.js?v=2.8.0';
+import { Puppet, atlasKey } from './puppet3d.js?v=2.9.0';
 
 const K = 0.05;            // 도트 1px = 5cm (가로)
 const KZ = 0.085, Z0 = 0.6; // 깊이
@@ -486,7 +486,7 @@ export function makeRooms(ctx) {
       const g = person(sc, e.key, e.pup || { who: 'player', look: e.look });
       const X = e.x * K, Z = e.z != null ? e.z : zOf(name, e.y);
       g.root.position.set(X, e.lift || 0, Z);
-      g.update(dt, { mv: !!e.mv, back: !!e.up || e.face === Math.PI, sit: !!e.sit, dir: e.mv && !e.up ? e.dir : 0, cup: !!e.cup }, cam);
+      g.update(dt, { mv: !!e.mv, back: !!e.up || e.face === Math.PI, sit: !!e.sit, dir: e.up ? 0 : (e.dir || 0), yaw: e.sit ? (e.face === Math.PI / 2 ? .55 : e.face === -Math.PI / 2 ? -.55 : 0) : e.face === 0 ? 0 : undefined, cup: !!e.cup }, cam);
       g.root.visible = true;
     }
     for (const g of sc.userData.people.values()) if (!g.seen) g.root.visible = false;
