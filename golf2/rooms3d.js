@@ -162,12 +162,12 @@ export function makeRooms(ctx) {
     // 주변 나무 (둥근 애니메이션풍)
     for (let i = 0; i < 22; i++) { const t = (i * 0.618) % 1; const x = -26 + t * (W + 52), z = -7 - ((i * 37) % 34); if (x > bx0 - 3 && x < bx1 + 3 && z > -11) continue; toonTree(sc, x, z, 1.5 + (i % 3) * .4, i); }
     for (const [x, z, s2] of [[-3, 1.5, 1.2], [-7, 6, 1.5], [W + 3, 2, 1.3], [W + 7, 7, 1.6]]) toonTree(sc, x, z, s2, x | 0);
-    // 자동차: 보내주신 세단 일러스트
+    // 자동차: 직접 그린 각진 SUV (옆모습)
     const car = new THREE.Group();
-    const ct = new THREE.TextureLoader().load(new URL('./chars/car.webp?v=4', import.meta.url).href); ct.colorSpace = THREE.SRGBColorSpace; ct.anisotropy = 8;
+    const ct = new THREE.TextureLoader().load(new URL('./chars/car.webp?v=5', import.meta.url).href); ct.colorSpace = THREE.SRGBColorSpace; ct.anisotropy = 8;
     const cm = new THREE.MeshBasicMaterial({ map: ct, alphaTest: .5, side: THREE.DoubleSide, toneMapped: false }); cm.alphaToCoverage = true;
-    const CW = 4.3; const body = new THREE.Mesh(new THREE.PlaneGeometry(CW, CW * 468 / 1140), cm); body.position.y = CW * 468 / 1140 / 2 - .04; car.add(body);
-    const shd = new THREE.Mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .28, depthWrite: false })); shd.rotation.x = -Math.PI / 2; shd.scale.set(2.1, .75, 1); shd.position.set(0, .02, .1); car.add(shd);
+    const CW = 4.9, CH = CW * 560 / 1140; const body = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), cm); body.position.y = CH / 2 - CH * 20 / 560; car.add(body);
+    const shd = new THREE.Mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .28, depthWrite: false })); shd.rotation.x = -Math.PI / 2; shd.scale.set(2.4, .75, 1); shd.position.set(0, .02, .1); car.add(shd);
     sc.add(car); dyn.car = car; dyn.carBody = body; dyn.carX = null;
     return sc;
   }
