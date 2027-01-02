@@ -5,7 +5,7 @@ import { clamp, lerp, ease } from './util.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export const LOOKS = {
-  me: { gender: 'M', skin: '#f1c6a4', hair: '#2a1c16', hs: 'short', shirt: '#2f6fd6', bottom: 'pants', pants: '#27324a', cap: '#ffffff', shoes: '#f4f4f4' },
+  me: { gender: 'M', skin: '#f1c6a4', hair: '#3a2a20', hs: 'short', shirt: '#2f6fd6', bottom: 'pants', pants: '#f2f0ea', cap: '#1d2b4f', shoes: '#f4f4f4' },
   seoa: { gender: 'F', skin: '#f6d6c0', hair: '#141012', hs: 'long', shirt: '#f7f7f7', bottom: 'mini', pants: '#2fa04a', cap: null, visor: '#ffffff', shoes: '#ffffff', vneck: 1 },
   harin: { gender: 'F', skin: '#f3d0b8', hair: '#3b2318', hs: 'bob', shirt: '#1e1e28', bottom: 'mini', pants: '#f0f0f0', cap: '#1e1e28', shoes: '#ffffff', vneck: 1 },
   mimi: { gender: 'F', skin: '#fbdcc8', hair: '#6b3a22', hs: 'twin', shirt: '#f8f8f8', bottom: 'mini', pants: '#ff7fae', cap: null, visor: '#ff7fae', shoes: '#ffffff', vneck: 1 },
@@ -71,7 +71,7 @@ export class Golfer {
     const mouth = new THREE.Mesh(new THREE.TorusGeometry(hr * 0.12, hr * 0.022, 6, 12, Math.PI), mat(F ? '#c8505a' : '#7a3a30', 0.5)); mouth.position.set(0, hr * 0.52, hr * 0.93); mouth.rotation.set(0.2, 0, Math.PI); this.head.add(mouth);
     const nose = new THREE.Mesh(new THREE.SphereGeometry(hr * 0.07, 8, 6), skin); nose.position.set(0, hr * 0.74, hr * 1.0); this.head.add(nose);
     // hair
-    const hcap = new THREE.Mesh(new THREE.SphereGeometry(hr * 1.06, 26, 18, 0, Math.PI * 2, 0, Math.PI * (L.cap && !F ? 0.62 : 0.56)), hair); hcap.position.y = hr * 0.98; hcap.rotation.x = L.cap && !F ? 0.35 : -0.25; this.head.add(hcap);
+    const hcap = new THREE.Mesh(new THREE.SphereGeometry(hr * 1.06, 26, 18, 0, Math.PI * 2, 0, Math.PI * 0.56), hair); hcap.position.y = hr * 0.98; hcap.rotation.x = -0.25; this.head.add(hcap);
     if (!F) { for (let i = 0; i < 7; i++) { const sp = new THREE.Mesh(new THREE.ConeGeometry(hr * 0.2, hr * 0.42, 6), hair); const a = -0.9 + i * 0.3; sp.position.set(Math.sin(a) * hr * 0.55, hr * 1.55, Math.cos(a) * hr * 0.55 + hr * 0.1); sp.rotation.set(0.9 * Math.cos(a), 0, -0.9 * Math.sin(a)); this.head.add(sp); } }
     if (F) {
       const fr = new THREE.Mesh(new THREE.SphereGeometry(hr * 1.08, 20, 12, -0.9, 1.8, 0.35, 0.55), hair); fr.position.y = hr * 0.98; this.head.add(fr); // bangs
