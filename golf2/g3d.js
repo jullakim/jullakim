@@ -9,6 +9,7 @@ import { makeHeightTexture, waterMaterial } from './js3d/water.js';
 import { Golfer } from './js3d/golfer.js';
 import { GrassField } from './js3d/grass.js';
 import { makeNoise, rng } from './js3d/util.js';
+import { makeRooms } from './rooms3d.js?v=2.2.0';
 
 const G = { ok: false, active: false, aimLock: null };
 let R, cam, pmrem, shared, sunDir, sunL;
@@ -35,6 +36,7 @@ G.init = function (stage) {
     shared.noise.anisotropy = 8;
     const az = THREE.MathUtils.degToRad(215), el = THREE.MathUtils.degToRad(34);
     sunDir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize();
+    G.rooms = makeRooms({ R, shared, sunDir, convLook, pmrem });
     G.ok = true;
   } catch (e) { console.warn('3D 초기화 실패', e); G.ok = false; }
   return G.ok;
@@ -108,8 +110,9 @@ function convLook(L) {
   return {
     gender: F ? 'F' : 'M', skin: L.skin || '#f1c6a4', hair: (F ? L.hairF : L.hairM) || '#2a1c16',
     hs: F ? (L.hs === 'twin' ? 'twin' : L.hs === 'short' ? 'bob' : 'long') : 'short', shirt: L.shirt || '#2f6fd6',
-    bottom: F && L.bottom === 'mini' ? 'mini' : 'pants', pants: L.pants || '#27324a', cap: L.cap || null, visor: null,
-    shoes: '#f4f4f4', vneck: L.vneck ? 1 : 0,
+    bottom: F && L.bottom === 'mini' ? 'mini' : 'pants', pants: L.pants || '#27324a',
+    cap: L.capType === 'none' ? null : L.capType === 'visor' ? null : (L.cap || null), visor: L.capType === 'visor' ? (L.cap || '#ffffff') : null,
+    shoes: L.shoes || '#f4f4f4', vneck: L.vneck ? 1 : 0,
   };
 }
 
@@ -365,6 +368,58 @@ G.draw = function (Sx, api, W, H, dt) {
   sunL.position.set(fx + sunDir.x * 200, fy + sunDir.y * 200, fz + sunDir.z * 200); sunL.target.position.set(fx, fy, fz); sunL.target.updateMatrixWorld();
   if (Sx.mode !== 'flight') world.grass.update(t, [cam.position.x * .35 + fx * .65, cam.position.z * .35 + fz * .65]); else world.grass.mat.userData.u.uTime.value = t;
   R.render(world.scene, cam);
+};
+
+// ---------- 클럽하우스 ----------
+G.drawScene = function (name, Sx, W, H, dt) { if (!G.ok) return; G.rooms.draw(name, Sx, W, H, dt); };
+G.projS = (name, x, y, h, W, H) => G.rooms.proj(name, x, y, h, W, H);
+G.projRaw = (X, Y, Z, W, H) => { tmpV.set(X, Y, Z).project(G.rooms.cam); return { x: (tmpV.x * .5 + .5) * W, y: (-tmpV.y * .5 + .5) * H, vis: tmpV.z < 1 }; };
+G.pickS = (name, sx, sy, W, H) => G.rooms.pick(name, sx, sy, W, H);
+
+// ---------- 캐릭터 미리보기 (3D) ----------
+let PR = null, pScene, pCam, pG = new Map();
+G.preview = function (cv, look, mode, t) {
+  if (!G.ok) return false;
+  try {
+    if (!PR) {
+      PR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      PR.setPixelRatio(1); PR.toneMapping = THREE.ACESFilmicToneMapping; PR.toneMappingExposure = 1.0; PR.outputColorSpace = THREE.SRGBColorSpace;
+      pScene = new THREE.Scene();
+      const env = new THREE.Scene(); env.add(makeSky(sunDir, { zenith: 0x2a68bd, horizon: 0xc0d8ea, radius: 500, clouds: .4 }));
+      const pm = new THREE.PMREMGenerator(PR); pScene.environment = pm.fromScene(env, 0, .1, 2000).texture; pScene.environmentIntensity = .8;
+      pScene.add(new THREE.HemisphereLight(0xffffff, 0x556644, 1.1));
+      const dl = new THREE.DirectionalLight(0xfff2e0, 2.2); dl.position.set(2, 4, 3); pScene.add(dl);
+      const gd = new THREE.Mesh(new THREE.CircleGeometry(.9, 32), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .25 })); gd.rotation.x = -Math.PI / 2; gd.position.y = .002; pScene.add(gd);
+      pCam = new THREE.PerspectiveCamera(30, 1, .1, 50);
+    }
+    const key = cv.id + '|' + mode, sig = JSON.stringify(look);
+    let g = pG.get(key);
+    if (g && g.sig !== sig) { pScene.remove(g.root); g = null; }
+    if (!g) { g = new Golfer(convLook(look)); g.sig = sig; pG.set(key, g); pScene.add(g.root); g.ph = 0; }
+    for (const o of pG.values()) o.root.visible = o === g;
+    if (!cv.dataset.w0) { cv.dataset.w0 = cv.width; cv.dataset.h0 = cv.height; }
+    const Wc = cv.dataset.w0 * 3, Hc = cv.dataset.h0 * 3;
+    PR.setSize(Wc, Hc, false); pCam.aspect = Wc / Hc;
+    if (mode === 'swing') {
+      g.club.visible = true; if (g.clubKind !== 'wood') g.setClub('wood', 1.12);
+      const ph = (t * .8) % 3; let a, ck;
+      if (ph < 1) { const e = 1 - (1 - ph) * (1 - ph); a = -2.45 * e; ck = -1.5 * Math.max(0, (e - .25) / .75); }
+      else if (ph < 1.25) { const u = (ph - 1) / .25; a = -2.45 + 5.2 * u * u; ck = -1.5 + 2.6 * u; }
+      else { a = 2.75; ck = 1.1; }
+      g.pose(Math.min(2.75, a), ck);
+      g.root.rotation.y = -Math.PI / 2 + .35; g.root.position.set(0, 0, 0);
+      pCam.fov = 30; pCam.position.set(0, 1.1, 5.2); pCam.lookAt(0, .95, 0);
+    } else {
+      g.club.visible = false; for (const k in g.heads) g.heads[k].visible = false;
+      g.poseStand(t); g.root.rotation.y = mode === 'walk' ? Math.sin(t * .7) * .9 : .35 + Math.sin(t * .6) * .25; g.root.position.set(0, 0, 0);
+      pCam.fov = 26; pCam.position.set(0, 1.05, 4.4 * Math.max(1, 1.2 / pCam.aspect)); pCam.lookAt(0, .88, 0);
+    }
+    pCam.updateProjectionMatrix();
+    PR.render(pScene, pCam);
+    if (cv.width !== Wc) { cv.width = Wc; cv.height = Hc; cv.style.imageRendering = 'auto'; }
+    const c2 = cv.getContext('2d'); c2.clearRect(0, 0, cv.width, cv.height); c2.drawImage(PR.domElement, 0, 0, cv.width, cv.height);
+    return true;
+  } catch (e) { console.warn(e); return false; }
 };
 
 window.G3 = G;
