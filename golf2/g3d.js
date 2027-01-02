@@ -9,8 +9,8 @@ import { makeHeightTexture, waterMaterial } from './js3d/water.js';
 import { Golfer } from './js3d/golfer.js?v=2.8.0';
 import { GrassField } from './js3d/grass.js';
 import { makeNoise, rng } from './js3d/util.js';
-import { Puppet, atlasKey, getAtlas, drawPuppet2D } from './puppet3d.js?v=2.9.0';
-import { makeRooms } from './rooms3d.js?v=2.9.0';
+import { Puppet, atlasKey, getAtlas, drawPuppet2D } from './puppet3d.js?v=2.10.0';
+import { makeRooms } from './rooms3d.js?v=2.10.0';
 
 const G = { ok: false, active: false, aimLock: null };
 let R, cam, pmrem, shared, sunDir, sunL;
@@ -27,7 +27,7 @@ G.init = function (stage) {
     cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:none';
     stage.insertBefore(cv, stage.firstChild);
     R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
-    R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
     R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
     R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.92;
     R.outputColorSpace = THREE.SRGBColorSpace;
@@ -249,7 +249,10 @@ G.build = function (h, api) {
 
 G.gh = () => 0;
 G.show = function (on) { if (!G.ok) return; if (on !== G.active) { G.active = on; R.domElement.style.display = on ? 'block' : 'none'; } };
-G.resize = function (w, h) { if (!G.ok) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+// 느린 기기에서는 해상도를 자동으로 낮춰 부드럽게 유지
+let _pr = Math.min(window.devicePixelRatio || 1, 3), _acc = 0, _n = 0;
+G.perf = function (dt) { _acc += dt; if (++_n < 40) return; const avg = _acc / _n; _acc = 0; _n = 0; if (avg > .026 && _pr > 1) { _pr = Math.max(1, _pr - .25); R.setPixelRatio(_pr); if (G._w) R.setSize(G._w, G._h, false); } };
+G.resize = function (w, h) { if (!G.ok) return; G._w = w; G._h = h; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
 G.proj = function (x, y, z, W, H) {
   tmpV.set(x, G.gh(x, y) + (z || 0), y).project(cam);
   return { x: (tmpV.x * .5 + .5) * W, y: (-tmpV.y * .5 + .5) * H, vis: tmpV.z < 1 && tmpV.z > -1 };
@@ -323,7 +326,7 @@ function place(g, bx, bz, aim, cid) {
 }
 G.draw = function (Sx, api, W, H, dt) {
   const h = Sx.HO; if (!G.ok || !h || !world) return;
-  const t = Sx.time, b = Sx.ball;
+  const t = Sx.time, b = Sx.ball; G.perf(dt);
   { const p = world.cloth.geometry.attributes.position, B = world.clothBase, ws = .5 + Math.min(1, (h.wind ? h.wind.s : 2) / 6);
     for (let i = 0; i < p.count; i++) { const x = B[i * 3]; p.array[i * 3 + 2] = Math.sin(x * 9 - t * 8 * ws) * .07 * x * ws; } p.needsUpdate = true; }
   world.flag.rotation.y = -(h.wind ? h.wind.a : 0);
@@ -370,7 +373,7 @@ G.draw = function (Sx, api, W, H, dt) {
 };
 
 // ---------- 클럽하우스 ----------
-G.drawScene = function (name, Sx, W, H, dt) { if (!G.ok) return; G.rooms.draw(name, Sx, W, H, dt); };
+G.drawScene = function (name, Sx, W, H, dt) { if (!G.ok) return; G.perf(dt); G.rooms.draw(name, Sx, W, H, dt); };
 G.projS = (name, x, y, h, W, H) => G.rooms.proj(name, x, y, h, W, H);
 G.projRaw = (X, Y, Z, W, H) => { tmpV.set(X, Y, Z).project(G.rooms.cam); return { x: (tmpV.x * .5 + .5) * W, y: (-tmpV.y * .5 + .5) * H, vis: tmpV.z < 1 }; };
 G.pickS = (name, sx, sy, W, H) => G.rooms.pick(name, sx, sy, W, H);
