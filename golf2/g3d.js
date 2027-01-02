@@ -6,10 +6,11 @@ import { noiseTexture, waterNormalTexture } from './js3d/textures.js';
 import { makeTreeKit } from './js3d/trees.js';
 import { makeSky } from './js3d/sky.js';
 import { makeHeightTexture, waterMaterial } from './js3d/water.js';
-import { Golfer } from './js3d/golfer.js?v=2.5.0';
+import { Golfer } from './js3d/golfer.js?v=2.8.0';
 import { GrassField } from './js3d/grass.js';
 import { makeNoise, rng } from './js3d/util.js';
-import { makeRooms } from './rooms3d.js?v=2.5.0';
+import { Puppet, atlasKey, getAtlas, drawPuppet2D } from './puppet3d.js?v=2.8.0';
+import { makeRooms } from './rooms3d.js?v=2.8.0';
 
 const G = { ok: false, active: false, aimLock: null };
 let R, cam, pmrem, shared, sunDir, sunL;
@@ -109,7 +110,7 @@ function convLook(L) {
   const F = L.gender === 'F';
   return {
     gender: F ? 'F' : 'M', skin: L.skin || '#f1c6a4', hair: (F ? L.hairF : L.hairM) || '#2a1c16',
-    hs: F ? (L.hs === 'twin' ? 'twin' : L.hs === 'short' ? 'bob' : L.hs === 'wave' ? 'wave' : 'long') : (L.hs || 'short'), eye: L.eye, sleeve: L.sleeve, ribbon: L.ribbon, shirt: L.shirt || '#2f6fd6',
+    hs: F ? (L.hs === 'twin' ? 'twin' : L.hs === 'short' ? 'bob' : L.hs === 'wave' ? 'wave' : 'long') : (L.hs || 'short'), eye: L.eye, sleeve: L.sleeve, ribbon: L.ribbon, shades: L.shades, shirt: L.shirt || '#2f6fd6',
     bottom: F && L.bottom === 'mini' ? 'mini' : 'pants', pants: L.pants || '#27324a',
     cap: L.capType === 'none' ? null : L.capType === 'visor' ? null : (L.cap || null), visor: L.capType === 'visor' ? (L.cap || '#ffffff') : null,
     shoes: L.shoes || '#f4f4f4', vneck: L.vneck ? 1 : 0,
@@ -302,24 +303,21 @@ G.frame = function (Sx, api, dt) {
   cam.updateMatrixWorld();
 };
 
-// ---------- 골퍼 ----------
-function golferFor(key, look) {
-  const sig = JSON.stringify(look || {});
+// ---------- 골퍼 (일러스트 종이인형) ----------
+const NPCWHO = { '서아': 'seoa', '하린': 'harin', '미미': 'mimi' };
+function golferFor(key, spec) {
+  const sig = atlasKey(spec);
   let g = world.golfers.get(key);
   if (g && g.sig !== sig) { world.scene.remove(g.root); g = null; }
-  if (!g) { g = new Golfer(convLook(look)); g.sig = sig; g.lastSwing = null; g.lastMode = ''; world.scene.add(g.root); world.golfers.set(key, g); }
+  if (!g) { g = new Puppet(spec); g.lastSwing = null; g.lastMode = ''; g.address(); world.scene.add(g.root); world.golfers.set(key, g); }
   g.seen = true;
   return g;
 }
-function place(g, bx, bz, aim) {
-  const dx = Math.cos(aim), dz = Math.sin(aim), right = [-dz, dx], off = g.ballOffset();
-  const gx = bx - right[0] * off, gz = bz - right[1] * off;
+function place(g, bx, bz, aim, off = .6) {
+  const dx = Math.cos(aim), dz = Math.sin(aim), right = [-dz, dx];
+  const gx = bx - right[0] * off - dx * .08, gz = bz - right[1] * off - dz * .08;
   g.root.position.set(gx, G.gh(gx, gz), gz);
-  g.root.rotation.y = Math.atan2(right[0], right[1]);
 }
-function setClub(g, id) { const c = CLUBK[id] || CLUBK['7I']; if (g.clubKind !== c[0] || g.clubLen !== c[1]) g.setClub(c[0], c[1]); }
-function finishPose(g) { if (g.phase.kind !== 'down') g.phase = { kind: 'down', t: 3, power: 1, fired: true, from: -2.4 }; }
-
 G.draw = function (Sx, api, W, H, dt) {
   const h = Sx.HO; if (!G.ok || !h || !world) return;
   const t = Sx.time, b = Sx.ball;
@@ -339,30 +337,28 @@ G.draw = function (Sx, api, W, H, dt) {
   world.bshadow.material.opacity = .3 * Math.max(.2, 1 - b.z / 30);
   // 내 골퍼
   for (const g of world.golfers.values()) g.seen = false;
-  const me = golferFor('me', Sx.look);
-  setClub(me, Sx.clubId);
-  place(me, Sx.golfer.x, Sx.golfer.y, Sx.aim);
+  const me = golferFor('me', { who: 'player', look: Sx.look });
+  const cid = Sx.clubId, putt = cid === 'PT', wood = cid === 'DR' || cid === 'W' || cid === 'UT';
+  place(me, Sx.golfer.x, Sx.golfer.y, Sx.aim, putt ? .42 : .6);
   const gg = Sx.gauge;
-  if (Sx.swing && Sx.swing !== me.lastSwing && Sx.time - Sx.swing.t < .5) {
-    me.lastSwing = Sx.swing; const dur = me.clubKind === 'putter' ? .32 : .26;
-    me.phase = { kind: 'down', t: dur * .6, power: Sx.swing.p || 1, fired: true, from: me._curA ?? -2.4 };
-  } else if (Sx.mode === 'gauge' && gg) {
-    me.backswing(gg.ph === 1 ? Math.max(0, gg.v) / 100 : (gg.pow || 100) / 100);
-  } else if (Sx.mode === 'aim' && me.lastMode !== 'aim') me.address();
+  if (Sx.swing && Sx.swing !== me.lastSwing && Sx.time - Sx.swing.t < .5) { me.lastSwing = Sx.swing; me.strike(); }
+  else if (Sx.mode === 'gauge' && gg) me.backswing((gg.ph === 1 ? Math.max(0, gg.v) / 100 : (gg.pow || 100) / 100) * (putt ? .3 : 1));
+  else if (Sx.mode === 'aim' && me.lastMode !== 'aim') me.address();
   me.lastMode = Sx.mode;
-  me.root.visible = true;
+  me.update(dt, { golf: true, back: true, putt, wood }, cam);
   // 동반자 (AI·온라인)
   if (Sx.group) Sx.group.forEach((a, i) => {
     if (a.done || a.hidden) return;
-    const g = golferFor('g' + i + ':' + a.name, a.look);
+    const who = a.kind !== 'net' && NPCWHO[a.name];
+    const g = golferFor('g' + i + ':' + a.name, who ? { who } : { who: 'player', look: a.look });
     const onG = api.terrainAt(a.origin.x, a.origin.y) === api.T.GR;
-    setClub(g, onG ? 'PT' : '7I');
-    place(g, a.origin.x, a.origin.y, a.aim);
-    if (a.st === 'flight' || a.pose === 'finish') finishPose(g);
-    else if (a.pose === 'back') g.backswing(1);
-    else if (g.phase.kind !== 'idle') g.address();
+    place(g, a.origin.x, a.origin.y, a.aim, onG ? .42 : .6);
+    if (a.st === 'flight' || a.pose === 'finish') g.finish();
+    else if (a.pose === 'back') g.backswing(onG ? .3 : 1);
+    else if (g.swMode !== 'addr') g.address();
+    g.update(dt, { golf: true, back: true, putt: onG }, cam);
   });
-  for (const g of world.golfers.values()) { g.root.visible = g.seen; if (g.seen) g.update(dt); }
+  for (const g of world.golfers.values()) g.root.visible = g.seen;
   // 그림자·잔디
   const fx = b.x, fz = b.y, fy = G.gh(fx, fz);
   sunL.position.set(fx + sunDir.x * 200, fy + sunDir.y * 200, fz + sunDir.z * 200); sunL.target.position.set(fx, fy, fz); sunL.target.updateMatrixWorld();
@@ -376,48 +372,33 @@ G.projS = (name, x, y, h, W, H) => G.rooms.proj(name, x, y, h, W, H);
 G.projRaw = (X, Y, Z, W, H) => { tmpV.set(X, Y, Z).project(G.rooms.cam); return { x: (tmpV.x * .5 + .5) * W, y: (-tmpV.y * .5 + .5) * H, vis: tmpV.z < 1 }; };
 G.pickS = (name, sx, sy, W, H) => G.rooms.pick(name, sx, sy, W, H);
 
-// ---------- 캐릭터 미리보기 (3D) ----------
-let PR = null, pScene, pCam, pG = new Map();
+// ---------- 캐릭터 미리보기 (일러스트 그대로) ----------
+const atlasReady = new Map();
+function paintCourse(g, W, H) {
+  const sky = g.createLinearGradient(0, 0, 0, H * .62); sky.addColorStop(0, '#5fb0f2'); sky.addColorStop(1, '#d8f0ff'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,255,255,.95)'; for (const [x, y, r] of [[.16, .2, .07], [.24, .17, .09], [.32, .21, .06], [.72, .14, .08], [.81, .17, .06], [.9, .3, .05]]) { g.beginPath(); g.ellipse(x * W, y * H, r * W, r * W * .42, 0, 0, 7); g.fill(); }
+  g.fillStyle = '#8fc0a8'; g.beginPath(); g.moveTo(0, H * .6); g.quadraticCurveTo(W * .2, H * .44, W * .42, H * .58); g.quadraticCurveTo(W * .6, H * .46, W * .8, H * .57); g.lineTo(W, H * .52); g.lineTo(W, H * .7); g.lineTo(0, H * .7); g.fill();
+  g.fillStyle = '#3f8a4a'; for (let i = 0; i < 9; i++) { const x = (i * .123 + .03) % 1 * W, r = W * (.045 + (i % 3) * .012); if (x > W * .38 && x < W * .62) continue; g.beginPath(); g.arc(x, H * .6, r, 0, 7); g.fill(); g.beginPath(); g.arc(x + r * .7, H * .62, r * .8, 0, 7); g.fill(); }
+  // 클럽하우스
+  const hx = W * .76, hy = H * .5; g.fillStyle = '#f4e8d6'; g.fillRect(hx, hy, W * .2, H * .13); g.fillStyle = '#c8703e'; g.beginPath(); g.moveTo(hx - W * .015, hy); g.lineTo(hx + W * .1, hy - H * .07); g.lineTo(hx + W * .215, hy); g.fill();
+  g.fillStyle = '#7fb4dc'; for (let i = 0; i < 4; i++) g.fillRect(hx + W * (.02 + i * .046), hy + H * .035, W * .026, H * .05);
+  const gr = g.createLinearGradient(0, H * .6, 0, H); gr.addColorStop(0, '#8fd46a'); gr.addColorStop(1, '#5fb548'); g.fillStyle = gr; g.fillRect(0, H * .62, W, H * .4);
+  g.fillStyle = 'rgba(255,255,255,.13)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(W * (.1 + i * .17), H * .62); g.lineTo(W * (.16 + i * .17), H * .62); g.lineTo(W * (-.1 + i * .3), H); g.lineTo(W * (-.25 + i * .3), H); g.fill(); }
+  g.fillStyle = '#f2e3bf'; g.beginPath(); g.ellipse(W * .2, H * .72, W * .09, H * .025, -.1, 0, 7); g.fill(); g.beginPath(); g.ellipse(W * .8, H * .7, W * .07, H * .02, .1, 0, 7); g.fill();
+}
 G.preview = function (cv, look, mode, t) {
-  if (!G.ok) return false;
   try {
-    if (!PR) {
-      PR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-      PR.setPixelRatio(1); PR.toneMapping = THREE.ACESFilmicToneMapping; PR.toneMappingExposure = 1.0; PR.outputColorSpace = THREE.SRGBColorSpace;
-      pScene = new THREE.Scene();
-      const env = new THREE.Scene(); env.add(makeSky(sunDir, { zenith: 0x2a68bd, horizon: 0xc0d8ea, radius: 500, clouds: .4 }));
-      const pm = new THREE.PMREMGenerator(PR); pScene.environment = pm.fromScene(env, 0, .1, 2000).texture; pScene.environmentIntensity = .8;
-      pScene.add(new THREE.HemisphereLight(0xffffff, 0x556644, 1.1));
-      const dl = new THREE.DirectionalLight(0xfff2e0, 2.2); dl.position.set(2, 4, 3); pScene.add(dl);
-      const gd = new THREE.Mesh(new THREE.CircleGeometry(.9, 32), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .25 })); gd.rotation.x = -Math.PI / 2; gd.position.y = .002; pScene.add(gd);
-      pCam = new THREE.PerspectiveCamera(30, 1, .1, 50);
-    }
-    const key = cv.id + '|' + mode, sig = JSON.stringify(look);
-    let g = pG.get(key);
-    if (g && g.sig !== sig) { pScene.remove(g.root); g = null; }
-    if (!g) { g = new Golfer(convLook(look)); g.sig = sig; pG.set(key, g); pScene.add(g.root); g.ph = 0; }
-    for (const o of pG.values()) o.root.visible = o === g;
     if (!cv.dataset.w0) { cv.dataset.w0 = cv.width; cv.dataset.h0 = cv.height; }
-    const Wc = cv.dataset.w0 * 3, Hc = cv.dataset.h0 * 3;
-    PR.setSize(Wc, Hc, false); pCam.aspect = Wc / Hc;
-    if (mode === 'swing') {
-      g.club.visible = true; if (g.clubKind !== 'wood') g.setClub('wood', 1.12);
-      const ph = (t * .8) % 3; let a, ck;
-      if (ph < 1) { const e = 1 - (1 - ph) * (1 - ph); a = -2.45 * e; ck = -1.5 * Math.max(0, (e - .25) / .75); }
-      else if (ph < 1.25) { const u = (ph - 1) / .25; a = -2.45 + 5.2 * u * u; ck = -1.5 + 2.6 * u; }
-      else { a = 2.75; ck = 1.1; }
-      g.pose(Math.min(2.75, a), ck);
-      g.root.rotation.y = -Math.PI / 2 + .35; g.root.position.set(0, 0, 0);
-      pCam.fov = 30; pCam.position.set(0, 1.1, 5.2); pCam.lookAt(0, .95, 0);
-    } else {
-      g.club.visible = false; for (const k in g.heads) g.heads[k].visible = false;
-      g.poseStand(t); g.root.rotation.y = mode === 'walk' ? Math.sin(t * .7) * .9 : .35 + Math.sin(t * .6) * .25; g.root.position.set(0, 0, 0);
-      pCam.fov = 26; pCam.position.set(0, 1.05, 4.4 * Math.max(1, 1.2 / pCam.aspect)); pCam.lookAt(0, .88, 0);
-    }
-    pCam.updateProjectionMatrix();
-    PR.render(pScene, pCam);
+    const Wc = cv.dataset.w0 * 6, Hc = cv.dataset.h0 * 6;
     if (cv.width !== Wc) { cv.width = Wc; cv.height = Hc; cv.style.imageRendering = 'auto'; }
-    const c2 = cv.getContext('2d'); c2.clearRect(0, 0, cv.width, cv.height); c2.drawImage(PR.domElement, 0, 0, cv.width, cv.height);
+    const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingQuality = 'high';
+    paintCourse(g, Wc, Hc);
+    const spec = { who: 'player', look }, key = atlasKey(spec);
+    if (!atlasReady.has(key)) { atlasReady.set(key, null); getAtlas(spec).then(a => atlasReady.set(key, a)).catch(() => {}); }
+    const src = atlasReady.get(key) || [...atlasReady.values()].reverse().find(Boolean); if (!src) return true;
+    const h = Hc * .86, fy = Hc * .95;
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(Wc / 2, fy, h * .16, h * .03, 0, 0, 7); g.fill();
+    drawPuppet2D(g, src, spec, Wc / 2, fy, h, t, { wave: mode === 'walk' && (t % 6) < 1.6 });
     return true;
   } catch (e) { console.warn(e); return false; }
 };
