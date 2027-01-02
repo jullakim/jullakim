@@ -205,6 +205,7 @@ tr.cur td{background:#3a2850}tr.sum th{background:#2a1a3a}
   <div id="err"></div>
   <button id="startBtn" class="btn big" style="width:100%;margin-top:6px">로그인</button>
   <button id="guestBtn" class="btn" style="width:100%;margin-top:6px">로그인 없이 연습 (기록 저장 안 됨)</button>
+  <a href="../golf2/" style="display:block;margin:12px 0 0;padding:10px;border-radius:10px;background:linear-gradient(90deg,#ffd54a,#f5a52a);color:#2a1a04;font-weight:900;text-align:center;text-decoration:none">🏝 NEW! 건백이 2 · 제주 원정기 (3D)</a>
   <div class="sub" style="margin:10px 0 0">골프웨어는 락커룸에서 고릅니다.<br>PC: 방향키·WASD 이동 · SPACE 확인/샷</div>
  </div>
 </div>
@@ -2039,7 +2040,7 @@ function update(dt){
  hudT+=dt;if(hudT>.12){hudT=0;hud()}
  gaugeUI();
 }
-const APPVER='3.28';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
+const APPVER='3.29';try{document.getElementById('verTag').textContent='v'+APPVER}catch(e){}try{const pv=localStorage.getItem('gunbaek_ver');if(pv&&pv!==APPVER)setTimeout(()=>popup(`v${APPVER} 업데이트 완료!`,'good small',2600),800);localStorage.setItem('gunbaek_ver',APPVER)}catch(e){}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;syncBGM();if(st.mode==='create')st.time+=dt;else update(dt);render();drawPreview();drawDressPreview();requestAnimationFrame(loop)}
 
 /* ===== 입력 ===== */
