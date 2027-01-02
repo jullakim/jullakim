@@ -9,7 +9,7 @@ import { makeHeightTexture, waterMaterial } from './js3d/water.js';
 import { Golfer } from './js3d/golfer.js';
 import { GrassField } from './js3d/grass.js';
 import { makeNoise, rng } from './js3d/util.js';
-import { makeRooms } from './rooms3d.js?v=2.2.0';
+import { makeRooms } from './rooms3d.js?v=2.3.0';
 
 const G = { ok: false, active: false, aimLock: null };
 let R, cam, pmrem, shared, sunDir, sunL;
@@ -109,7 +109,7 @@ function convLook(L) {
   const F = L.gender === 'F';
   return {
     gender: F ? 'F' : 'M', skin: L.skin || '#f1c6a4', hair: (F ? L.hairF : L.hairM) || '#2a1c16',
-    hs: F ? (L.hs === 'twin' ? 'twin' : L.hs === 'short' ? 'bob' : 'long') : 'short', shirt: L.shirt || '#2f6fd6',
+    hs: F ? (L.hs === 'twin' ? 'twin' : L.hs === 'short' ? 'bob' : L.hs === 'wave' ? 'wave' : 'long') : (L.hs || 'short'), eye: L.eye, sleeve: L.sleeve, ribbon: L.ribbon, shirt: L.shirt || '#2f6fd6',
     bottom: F && L.bottom === 'mini' ? 'mini' : 'pants', pants: L.pants || '#27324a',
     cap: L.capType === 'none' ? null : L.capType === 'visor' ? null : (L.cap || null), visor: L.capType === 'visor' ? (L.cap || '#ffffff') : null,
     shoes: L.shoes || '#f4f4f4', vneck: L.vneck ? 1 : 0,
