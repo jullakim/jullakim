@@ -42,104 +42,96 @@ function hairTexture() { if (_hair) return _hair; const c = document.createEleme
   g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, 60, 256, 16);
   _hair = new THREE.CanvasTexture(c); _hair.wrapS = _hair.wrapT = THREE.RepeatWrapping; _hair.repeat.set(3, 1); _hair.colorSpace = THREE.SRGBColorSpace; return _hair; }
 // 얼굴 좌표계: 구 UV 기준 캔버스(1024×512). 정면 = x 256, v = theta/π
-const FC = { cx: 256, ey: 266, es: 50, by: 238, ny: 318, my: 354, chy: 404 };
+const FC = { cx: 256, ey: 282, es: 48, by: 250, ny: 316, my: 340, chy: 380 };
 const gauss = (dx, dy, rx, ry) => Math.exp(-(dx * dx) / (rx * rx) - (dy * dy) / (ry * ry));
+// 아이돌형 얼굴: 작고 갸름한 V라인, 매끈한 볼, 작고 오똑한 코, 도톰한 작은 입술
 function sculptHead(geo, hr, F) {
   const p = geo.attributes.position, uv = geo.attributes.uv, n = new THREE.Vector3();
-  const { cx, ey, es, by, ny, my, chy } = FC;
+  const { cx, ey, es, ny, my, chy } = FC;
   for (let i = 0; i < p.count; i++) {
     let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
     const X = uv.getX(i) * 1024, Y = (1 - uv.getY(i)) * 512, dx = X - cx;
     let d = 0;
-    if (Math.abs(dx) < 180) {
-      // 이마·눈썹뼈
-      d += 0.035 * gauss(dx, Y - by, 95, 14);
-      // 눈두덩 (들어감) + 안구
-      for (const s of [-1, 1]) { d -= 0.05 * gauss(dx - s * es, Y - ey, 30, 18); d += 0.022 * gauss(dx - s * es, Y - ey - 2, 17, 9); }
-      // 광대
-      for (const s of [-1, 1]) d += 0.035 * gauss(dx - s * 80, Y - 300, 34, 26);
-      // 콧대 → 코끝
-      if (Y > ey - 8 && Y < ny + 14) { const t = Math.max(0, (Y - (ey - 8)) / (ny - ey + 8)); const w = 7 + t * 9; d += (0.018 + 0.15 * Math.pow(Math.min(1, t), 1.6)) * Math.exp(-(dx * dx) / (w * w)) * (Y > ny ? Math.exp(-(((Y - ny) / 7) ** 2)) : 1); }
-      for (const s of [-1, 1]) d += 0.05 * gauss(dx - s * 15, Y - (ny + 4), 9, 7);  // 콧방울
-      d += 0.035 * gauss(dx, Y - (ny + 12), 6, 5);                                // 코 밑
-      d += 0.012 * gauss(dx, Y - (my - 16), 6, 8);                                // 인중
-      // 입술
-      d += (F ? 0.032 : 0.026) * gauss(dx, Y - (my - 4), 24, 6.5);
-      d += (F ? 0.036 : 0.03) * gauss(dx, Y - (my + 9), 20, 7.5);
-      d -= 0.02 * gauss(dx, Y - (my + 2), 24, 2.5);
-      for (const s of [-1, 1]) d -= 0.018 * gauss(dx - s * 26, Y - (my + 2), 6, 6);
-      d -= 0.02 * gauss(dx, Y - (my + 24), 20, 6);                                 // 턱 위 오목
-      d += (F ? 0.04 : 0.06) * gauss(dx, Y - chy, 26, 20);                         // 턱끝
+    if (Math.abs(dx) < 170) {
+      for (const s of [-1, 1]) { d -= 0.022 * gauss(dx - s * es, Y - ey, 26, 15); d += 0.016 * gauss(dx - s * es, Y - ey, 16, 8); d += 0.012 * gauss(dx - s * es, Y - ey - 14, 18, 4); }
+      if (Y > ey - 4 && Y < ny + 12) { const t = Math.max(0, (Y - (ey - 4)) / (ny - ey + 4)); const w = 6 + t * 8; d += (0.01 + (F ? 0.05 : 0.065) * Math.pow(Math.min(1, t), 1.6)) * Math.exp(-(dx * dx) / (w * w)) * (Y > ny ? Math.exp(-(((Y - ny) / 6) ** 2)) : 1); }
+      for (const s of [-1, 1]) d += 0.014 * gauss(dx - s * 10, Y - (ny + 4), 6, 5);
+      d += 0.01 * gauss(dx, Y - (my - 14), 5, 6);
+      d += (F ? 0.016 : 0.014) * gauss(dx, Y - (my - 3), F ? 15 : 17, 5);
+      d += (F ? 0.02 : 0.016) * gauss(dx, Y - (my + 7), F ? 13 : 15, 6);
+      d -= 0.012 * gauss(dx, Y - (my + 20), 14, 5);
+      d += 0.025 * gauss(dx, Y - chy, 14, 12);
+      for (const s of [-1, 1]) d += 0.02 * gauss(dx - s * 62, Y - 312, 30, 26);   // 볼살
     }
     n.set(x, y, z).normalize();
     x += n.x * d * hr; y += n.y * d * hr; z += n.z * d * hr;
-    // 얼굴형 (턱 갸름하게, 뒤통수)
     const yn = y / hr;
-    if (yn < 0) { const k = -yn; x *= 1 - k * (F ? 0.3 : 0.22); z *= 1 - k * 0.08; if (z > 0) z += k * k * hr * 0.05; y *= 1 + k * 0.16; }
+    if (yn < 0.05) { const k = Math.min(1, (0.05 - yn) / 1.05); x *= 1 - k * k * (F ? 0.5 : 0.4) - k * 0.08; z *= 1 - k * 0.12; if (z > 0) z += k * k * hr * 0.04; y *= 1 - k * 0.1; }
+    if (yn > 0.3) { x *= 1 + (yn - .3) * .04; }
     if (z < 0) z *= 1.1;
-    p.setXYZ(i, x * 0.88, y * 1.08, z * 1.02);
+    p.setXYZ(i, x * 0.9, y * 1.04, z * 1.0);
   }
   geo.computeVertexNormals();
 }
 function faceTexture(L, F) {
   const W = 1024, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  const sk = new THREE.Color().setStyle(L.skin, THREE.SRGBColorSpace); sk.convertLinearToSRGB(); const rgb = (k, a = 1, dr = 0) => `rgba(${Math.min(255, sk.r * 255 * k + dr) | 0},${Math.min(255, sk.g * 255 * k) | 0},${Math.min(255, sk.b * 255 * k) | 0},${a})`;
+  const sk = new THREE.Color().setStyle(L.skin, THREE.SRGBColorSpace); sk.convertLinearToSRGB(); sk.lerp(new THREE.Color(1, .93, .9), .15);
+  const rgb = (k) => `rgb(${Math.min(255, sk.r * 255 * k) | 0},${Math.min(255, sk.g * 255 * k) | 0},${Math.min(255, sk.b * 255 * k) | 0})`;
   const { cx, ey, es, by, ny, my, chy } = FC;
   g.fillStyle = rgb(1); g.fillRect(0, 0, W, H);
-  // 피부 결 (미세 노이즈)
-  for (let i = 0; i < 6000; i++) { const x = Math.random() * W, y = Math.random() * H; g.fillStyle = Math.random() < .5 ? 'rgba(0,0,0,.012)' : 'rgba(255,255,255,.02)'; g.fillRect(x, y, 2, 2); }
-  const rad = (x, y, r, c0, c1 = 'rgba(0,0,0,0)') => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
-  // 음영: 관자놀이·볼 아래·콧대 옆·눈 밑
-  for (const s of [-1, 1]) { rad(cx + s * 130, 285, 60, 'rgba(120,60,40,.05)'); rad(cx + s * 16, 298, 12, 'rgba(120,60,40,.08)'); rad(cx + s * es, ey + 16, 18, 'rgba(110,60,70,.06)'); }
-  rad(cx, 300, 10, 'rgba(255,240,230,.22)'); rad(cx, ny, 9, 'rgba(255,240,230,.18)'); rad(cx, by - 20, 60, 'rgba(255,245,235,.10)');
-  // 혈색
-  for (const s of [-1, 1]) rad(cx + s * 74, 318, F ? 36 : 30, F ? 'rgba(240,120,130,.22)' : 'rgba(215,110,100,.08)');
-  rad(cx, ny + 2, 12, 'rgba(210,110,100,.12)');
+  const rad = (x, y, r, c0, sy = 1) => { g.save(); g.translate(x, y); g.scale(1, sy); const gr = g.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, c0); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.restore(); };
+  // 광채 피부: T존·볼 하이라이트, 윤곽 음영 아주 약하게
+  rad(cx, 250, 70, 'rgba(255,255,255,.18)', .8); rad(cx, 300, 12, 'rgba(255,255,255,.25)', 2);
+  for (const s of [-1, 1]) { rad(cx + s * 60, 300, 26, 'rgba(255,255,255,.12)'); rad(cx + s * 135, 300, 60, 'rgba(150,80,70,.05)'); }
+  // 볼 블러셔
+  for (const s of [-1, 1]) rad(cx + s * 66, 316, F ? 34 : 28, F ? 'rgba(255,130,150,.32)' : 'rgba(240,140,140,.12)', .7);
+  rad(cx, ny + 2, 10, 'rgba(255,140,150,.15)');
   const hc = new THREE.Color(L.hair).convertLinearToSRGB();
+  const browC = `rgba(${hc.r * 150 + 50 | 0},${hc.g * 120 + 35 | 0},${hc.b * 110 + 30 | 0},.85)`;
   const smile = L.eye === 'smile', sharp = L.eye === 'sharp';
   for (const s of [-1, 1]) {
     const x = cx + s * es;
-    // 눈썹: 털 결
-    const bx0 = x - s * 24, bx1 = x + s * 26;
-    for (let k = 0; k < 60; k++) { const t = k / 59, xx = bx0 + (bx1 - bx0) * t, yy = by + (F ? 2 : 0) - Math.sin(t * Math.PI * (t < .7 ? .9 : 1)) * (F ? 9 : 6) + (sharp ? t * 4 : 0), th = (F ? 4.5 : 7) * (1 - Math.abs(t - .35) * .9);
-      g.strokeStyle = `rgba(${hc.r * 160 | 0},${hc.g * 140 | 0},${hc.b * 130 | 0},${.35 + .3 * Math.random()})`; g.lineWidth = 1.4; g.beginPath(); g.moveTo(xx, yy + th * .5); g.lineTo(xx + s * 4, yy - th * .5); g.stroke(); }
-    if (smile) { g.strokeStyle = 'rgba(40,20,18,.9)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 22, ey + 2); g.quadraticCurveTo(x, ey - 10, x + 22, ey + 2); g.stroke(); continue; }
-    // 아몬드형 눈
-    const w = F ? 24 : 22, h = sharp ? 8 : F ? 12 : 10, ix = x + s * 1.5;
-    const eyePath = () => { g.beginPath(); g.moveTo(x - s * w, ey + 2); g.bezierCurveTo(x - s * w * .5, ey - h * 1.25, x + s * w * .45, ey - h * 1.2, x + s * w, ey - (F ? 2 : 0)); g.bezierCurveTo(x + s * w * .5, ey + h * .85, x - s * w * .4, ey + h * .9, x - s * w, ey + 2); g.closePath(); };
-    g.save(); eyePath(); g.clip();
-    const sc = g.createLinearGradient(0, ey - h, 0, ey + h); sc.addColorStop(0, '#d8d2cc'); sc.addColorStop(.5, '#f6f2ee'); sc.addColorStop(1, '#e8e0da'); g.fillStyle = sc; g.fillRect(x - w - 4, ey - h - 4, w * 2 + 8, h * 2 + 8);
-    const ir = h * 1.0 + 1.5;
-    const ig = g.createRadialGradient(ix, ey, 1, ix, ey, ir); ig.addColorStop(0, '#2a160c'); ig.addColorStop(.28, '#4a2a16'); ig.addColorStop(.7, '#6a4026'); ig.addColorStop(.92, '#2a1408'); ig.addColorStop(1, '#140a06');
-    g.fillStyle = ig; g.beginPath(); g.arc(ix, ey, ir, 0, Math.PI * 2); g.fill();
-    for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; g.strokeStyle = 'rgba(160,110,70,.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(ix + Math.cos(a) * ir * .4, ey + Math.sin(a) * ir * .4); g.lineTo(ix + Math.cos(a) * ir * .85, ey + Math.sin(a) * ir * .85); g.stroke(); }
-    g.fillStyle = '#080404'; g.beginPath(); g.arc(ix, ey, ir * .38, 0, Math.PI * 2); g.fill();
-    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x - w - 4, ey - h - 4, w * 2 + 8, h * .7);   // 윗눈꺼풀 그림자
-    g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.arc(ix - 3, ey - 3, ir * .22, 0, Math.PI * 2); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(ix + 3, ey + 3, ir * .1, 0, Math.PI * 2); g.fill();
+    // 일자 눈썹 (부드러운 그라데이션)
+    g.save(); g.lineCap = 'round';
+    for (let k = 0; k < 3; k++) { g.strokeStyle = browC; g.globalAlpha = .35 + k * .2; g.lineWidth = (F ? 6 : 8) - k * 1.6; g.beginPath(); g.moveTo(x - s * 21, by + 3); g.quadraticCurveTo(x + s * 4, by - (F ? 3 : 2) + (sharp ? 2 : 0), x + s * 25, by + (F ? 4 : 3) + (sharp ? 3 : 0)); g.stroke(); }
     g.restore();
-    // 눈 라인·속눈썹
-    g.strokeStyle = 'rgba(30,16,12,.95)'; g.lineWidth = F ? 3.2 : 2.2; g.beginPath(); g.moveTo(x - s * w, ey + 2); g.bezierCurveTo(x - s * w * .5, ey - h * 1.25, x + s * w * .45, ey - h * 1.2, x + s * (w + (F ? 4 : 0)), ey - (F ? 4 : 0)); g.stroke();
-    if (F) { g.lineWidth = 1.3; for (let k = 0; k < 9; k++) { const t = .35 + k / 8 * .65, xx = x - s * w + s * w * 2 * t, yy = ey - h * Math.sin(t * Math.PI) * 1.0 + (t > .8 ? -2 : 0); g.beginPath(); g.moveTo(xx, yy); g.quadraticCurveTo(xx + s * 2, yy - 5, xx + s * 5, yy - 6); g.stroke(); } }
-    g.strokeStyle = 'rgba(90,50,40,.35)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x + s * w * .9, ey + 1); g.bezierCurveTo(x + s * w * .4, ey + h * .95, x - s * w * .4, ey + h, x - s * w * .9, ey + 3); g.stroke();
-    // 쌍꺼풀 주름
-    g.strokeStyle = 'rgba(110,60,45,.35)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x - s * w * .7, ey - h * .9); g.bezierCurveTo(x - s * w * .3, ey - h * 1.75, x + s * w * .4, ey - h * 1.7, x + s * w * .95, ey - h * .8); g.stroke();
-    rad(x - s * w * .9, ey + 1, 4, 'rgba(210,120,120,.5)');   // 눈물샘
+    if (smile) { g.strokeStyle = '#2a1614'; g.lineWidth = 3.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 22, ey + 3); g.quadraticCurveTo(x, ey - 11, x + 22, ey + 3); g.stroke(); rad(x, ey + 14, 18, 'rgba(255,255,255,.35)', .35); continue; }
+    const w = F ? 31 : 27, h = sharp ? 11 : F ? 19 : 15, ix = x + s * 1;
+    const path = () => { g.beginPath(); g.moveTo(x - s * w, ey + 3); g.bezierCurveTo(x - s * w * .55, ey - h * 1.15, x + s * w * .45, ey - h * 1.2, x + s * w, ey - (F ? 3 : 1)); g.bezierCurveTo(x + s * w * .55, ey + h * .95, x - s * w * .45, ey + h * 1.0, x - s * w, ey + 3); g.closePath(); };
+    g.save(); path(); g.clip();
+    g.fillStyle = '#fbf8f6'; g.fillRect(x - w - 5, ey - h - 5, w * 2 + 10, h * 2 + 10);
+    const ir = h * 1.02 + 2;
+    const ig = g.createRadialGradient(ix, ey - 2, 1, ix, ey, ir); ig.addColorStop(0, '#1a0e0a'); ig.addColorStop(.35, '#3a2214'); ig.addColorStop(.75, '#6a4228'); ig.addColorStop(.93, '#3a2012'); ig.addColorStop(1, '#120806');
+    g.fillStyle = ig; g.beginPath(); g.arc(ix, ey + 1, ir, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(200,150,110,.35)'; g.beginPath(); g.arc(ix, ey + ir * .35, ir * .55, 0, Math.PI); g.fill();
+    g.fillStyle = '#050303'; g.beginPath(); g.arc(ix, ey + 1, ir * .42, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.38)'; g.fillRect(x - w - 5, ey - h - 5, w * 2 + 10, h * .65);
+    g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(ix - s * 4, ey - 4, ir * .26, ir * .22, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(ix + s * 5, ey + 5, ir * .1, 0, Math.PI * 2); g.fill();
+    g.restore();
+    // 아이라인·속눈썹
+    g.lineCap = 'round'; g.strokeStyle = '#1a0e0c'; g.lineWidth = F ? 3.6 : 2.6;
+    g.beginPath(); g.moveTo(x - s * w, ey + 3); g.bezierCurveTo(x - s * w * .55, ey - h * 1.15, x + s * w * .45, ey - h * 1.2, x + s * (w + (F ? 5 : 1)), ey - (F ? 5 : 1)); g.stroke();
+    if (F) { g.lineWidth = 1.4; for (let k = 0; k < 11; k++) { const t = .3 + k / 10 * .7, px = x - s * w + s * 2 * w * t, py = ey + 3 - (h * 1.18 + 3) * Math.sin(Math.min(1, t * 1.1) * Math.PI * .92); g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + s * 2, py - 5, px + s * (3 + t * 4), py - 6 - t * 2); g.stroke(); } }
+    g.strokeStyle = 'rgba(120,70,60,.4)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + s * w * .85, ey + 2); g.bezierCurveTo(x + s * w * .45, ey + h * 1.0, x - s * w * .45, ey + h * 1.05, x - s * w * .85, ey + 4); g.stroke();
+    // 쌍꺼풀(속쌍)
+    g.strokeStyle = 'rgba(130,70,60,.3)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x - s * w * .55, ey - h * 1.0); g.bezierCurveTo(x - s * w * .2, ey - h * 1.55, x + s * w * .45, ey - h * 1.5, x + s * w * .95, ey - h * .75); g.stroke();
+    // 애교살
+    rad(x, ey + h + 5, w * .8, 'rgba(255,240,235,.55)', .22);
+    g.strokeStyle = 'rgba(150,90,80,.18)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x - w * .6, ey + h + 9); g.quadraticCurveTo(x, ey + h + 12, x + w * .6, ey + h + 9); g.stroke();
+    rad(x - s * w * .95, ey + 2, 3.5, 'rgba(230,140,140,.55)');
   }
-  // 코: 콧구멍·콧날 그림자
-  for (const s of [-1, 1]) { g.fillStyle = 'rgba(70,30,25,.55)'; g.beginPath(); g.ellipse(cx + s * 8, ny + 9, 4.5, 2.6, s * .35, 0, Math.PI * 2); g.fill(); rad(cx + s * 17, ny + 4, 9, 'rgba(120,60,45,.18)'); }
-  g.strokeStyle = 'rgba(120,60,45,.25)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - 14, ny + 7); g.quadraticCurveTo(cx, ny + 14, cx + 14, ny + 7); g.stroke();
-  // 입술
-  const lipC = F ? [206, 86, 100] : [178, 104, 92];
-  const lip = (a) => `rgba(${lipC[0]},${lipC[1]},${lipC[2]},${a})`;
-  g.fillStyle = lip(F ? .95 : .55);
-  g.beginPath(); g.moveTo(cx - 24, my + 1); g.bezierCurveTo(cx - 14, my - 9, cx - 5, my - 9, cx, my - 5); g.bezierCurveTo(cx + 5, my - 9, cx + 14, my - 9, cx + 24, my + 1); g.bezierCurveTo(cx + 10, my + 3, cx - 10, my + 3, cx - 24, my + 1); g.fill();
-  g.fillStyle = lip(F ? .9 : .5);
-  g.beginPath(); g.moveTo(cx - 22, my + 2); g.bezierCurveTo(cx - 10, my + 4, cx + 10, my + 4, cx + 22, my + 2); g.bezierCurveTo(cx + 14, my + 17, cx - 14, my + 17, cx - 22, my + 2); g.fill();
-  g.strokeStyle = 'rgba(90,30,35,.7)'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(cx - 24, my + 1); g.bezierCurveTo(cx - 10, my + 4, cx + 10, my + (L.eye === 'smile' ? 6 : 4), cx + 24, my + 1); g.stroke();
-  g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(cx + 3, my + 9, 8, 2.4, 0, 0, Math.PI * 2); g.fill();
-  rad(cx, my + 24, 16, 'rgba(120,60,45,.12)');
-  rad(cx, chy, 24, 'rgba(255,240,230,.10)');
+  // 코: 최소한의 음영
+  for (const s of [-1, 1]) { g.fillStyle = 'rgba(150,80,70,.32)'; g.beginPath(); g.ellipse(cx + s * 6, ny + 8, 3, 1.8, s * .3, 0, Math.PI * 2); g.fill(); rad(cx + s * 9, ny - 18, 9, 'rgba(150,80,70,.06)', 2.5); }
+  // 그라데이션 립
+  const lw = F ? 14 : 17;
+  const lipPath = () => { g.beginPath(); g.moveTo(cx - lw, my + 1); g.bezierCurveTo(cx - lw * .6, my - 7, cx - 4, my - 7, cx, my - 3.5); g.bezierCurveTo(cx + 4, my - 7, cx + lw * .6, my - 7, cx + lw, my + 1); g.bezierCurveTo(cx + lw * .7, my + 13, cx - lw * .7, my + 13, cx - lw, my + 1); g.closePath(); };
+  g.save(); lipPath(); g.clip();
+  g.fillStyle = F ? 'rgba(232,130,140,.9)' : 'rgba(200,125,115,.55)'; g.fillRect(cx - 30, my - 12, 60, 30);
+  rad(cx, my + 2, lw * .7, F ? 'rgba(210,40,70,.75)' : 'rgba(170,70,70,.35)', .55);
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(cx + 2, my + 7, 5, 1.8, 0, 0, Math.PI * 2); g.fill();
+  g.restore();
+  g.strokeStyle = F ? 'rgba(150,40,60,.6)' : 'rgba(120,60,55,.55)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(cx - lw + 1, my + 1); g.bezierCurveTo(cx - 6, my + 3, cx + 6, my + (L.eye === 'smile' ? 4 : 3), cx + lw - 1, my + (L.eye === 'smile' ? -1 : 1)); g.stroke();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 export class Golfer {
@@ -147,7 +139,7 @@ export class Golfer {
     this.look = { ...LOOKS.me, ...look };
     const L = this.look, F = L.gender === 'F';
     this.root = new THREE.Group();
-    const skinC = new THREE.Color(L.skin);
+    const skinC = new THREE.Color(L.skin).lerp(new THREE.Color('#fff0ea'), 0.15);
     const skin = new THREE.MeshPhysicalMaterial({ color: skinC, roughness: 0.55, sheen: 0.4, sheenColor: new THREE.Color(0xffd8c8), sheenRoughness: 0.6, emissive: skinC.clone().multiplyScalar(0.06) });
     const clothT = clothTexture();
     const shirt = new THREE.MeshStandardMaterial({ color: L.shirt, roughness: 0.82, map: clothT });
@@ -199,7 +191,7 @@ export class Golfer {
     this.neck = new THREE.Group(); this.neck.position.y = 0.47; this.chest.add(this.neck);
     add(this.neck, new THREE.CylinderGeometry(0.044, 0.052, 0.09, 20), skin, 0, 0.025, 0);
     this.head = new THREE.Group(); this.head.position.y = 0.055; this.neck.add(this.head);
-    const hr = F ? 0.108 : 0.114;
+    const hr = F ? 0.114 : 0.118;
     const faceT = faceTexture(L, F);
     const skull = add(this.head, new THREE.SphereGeometry(hr, 128, 96), new THREE.MeshPhysicalMaterial({ map: faceT, roughness: 0.5, sheen: 0.5, sheenColor: new THREE.Color(0xffd0c0), sheenRoughness: 0.5, clearcoat: 0.06, clearcoatRoughness: 0.6, emissive: skinC.clone().multiplyScalar(0.04) }), 0, hr * 1.0, 0);
     sculptHead(skull.geometry, hr, F);
@@ -208,7 +200,7 @@ export class Golfer {
     }
     // ---------- 머리카락 ----------
     const hsRaw = L.hs || (F ? 'long' : 'short');
-    const cap = add(this.head, new THREE.SphereGeometry(hr * 1.07, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.55), hair, 0, hr * 1.04, -hr * 0.05); cap.rotation.x = -0.52; cap.scale.set(0.95, 1.02, 1.05);
+    const cap = add(this.head, new THREE.SphereGeometry(hr * 1.07, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.55), hair, 0, hr * 1.04, -hr * 0.05); cap.rotation.x = -0.4; cap.scale.set(0.95, 1.02, 1.05);
     const back = add(this.head, new THREE.SphereGeometry(hr * 1.05, 40, 20, Math.PI * 0.92, Math.PI * 1.16, Math.PI * 0.3, Math.PI * 0.42), hair, 0, hr * 0.98, -hr * 0.04); back.scale.set(0.95, 1, 1.02);
     const lock = (x, y, z, len, w, rx, rz, ry = 0, curve = 0.5) => {
       const g = new THREE.ConeGeometry(w, len, 8, 4, true); g.translate(0, -len / 2, 0);
@@ -222,7 +214,7 @@ export class Golfer {
       for (const s of [-1, 1]) { lock(s * hr * 0.86, hr * 1.4, hr * 0.12, hr * 0.62, hr * 0.2, 0.05, s * 0.12, 0, 0.1); lock(s * hr * 0.8, hr * 1.5, -hr * 0.45, hr * 0.7, hr * 0.26, -0.15, s * 0.2, 0, -0.2); }
     } else {
       // 앞머리(뱅)
-      for (let i = 0; i < 13; i++) { const t = i / 12 - 0.5; lock(t * hr * 1.5 + hr * .12, hr * 1.9 - Math.abs(t) * hr * .15, hr * 0.56 - Math.abs(t) * hr * 0.4, hr * (0.55 + ((i * 7) % 4) * 0.06 + (t > 0 ? t * .5 : 0)), hr * 0.1, 0.72 - Math.abs(t) * 0.25, -t * 0.7 - 0.3, 0, -0.55); }
+      for (let i = 0; i < 13; i++) { const t = i / 12 - 0.5; lock(t * hr * 1.5 + hr * .12, hr * 1.9 - Math.abs(t) * hr * .15, hr * 0.56 - Math.abs(t) * hr * 0.4, hr * (0.78 + ((i * 7) % 4) * 0.05 + (t > 0 ? t * .4 : 0)), hr * 0.1, 0.62 - Math.abs(t) * 0.2, -t * 0.55 - 0.2, 0, -0.45); }
       for (const s of [-1, 1]) lock(s * hr * 0.88, hr * 1.35, hr * 0.32, hr * (hsRaw === 'bob' ? 1.0 : 1.5), hr * 0.2, 0.05, s * 0.08, 0, 0.15);
       if (hsRaw === 'long' || hsRaw === 'wave') {
         const bk = new THREE.Group(); bk.position.set(0, hr * 1.45, -hr * 0.55); this.head.add(bk); this.longHair = bk;

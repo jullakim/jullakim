@@ -6,10 +6,10 @@ import { noiseTexture, waterNormalTexture } from './js3d/textures.js';
 import { makeTreeKit } from './js3d/trees.js';
 import { makeSky } from './js3d/sky.js';
 import { makeHeightTexture, waterMaterial } from './js3d/water.js';
-import { Golfer } from './js3d/golfer.js?v=2.4.0';
+import { Golfer } from './js3d/golfer.js?v=2.5.0';
 import { GrassField } from './js3d/grass.js';
 import { makeNoise, rng } from './js3d/util.js';
-import { makeRooms } from './rooms3d.js?v=2.4.0';
+import { makeRooms } from './rooms3d.js?v=2.5.0';
 
 const G = { ok: false, active: false, aimLock: null };
 let R, cam, pmrem, shared, sunDir, sunL;
