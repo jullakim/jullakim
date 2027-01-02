@@ -1,6 +1,6 @@
 // 건백이 2 — 클럽하우스(정문·로비·락커·엘도라도·탕·화장실) 3D
 import * as THREE from 'three';
-import { Golfer } from './js3d/golfer.js';
+import { Golfer } from './js3d/golfer.js?v=2.4.0';
 import { makeSky } from './js3d/sky.js';
 
 const K = 0.05;            // 도트 1px = 5cm (가로)
