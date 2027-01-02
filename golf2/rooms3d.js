@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Golfer } from './js3d/golfer.js?v=2.8.0';
 import { makeSky } from './js3d/sky.js';
-import { Puppet, atlasKey } from './puppet3d.js?v=2.10.0';
+import { Puppet, atlasKey } from './puppet3d.js?v=2.11.0';
 
 const K = 0.05;            // 도트 1px = 5cm (가로)
 const KZ = 0.085, Z0 = 0.6; // 깊이

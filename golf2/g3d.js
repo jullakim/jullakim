@@ -9,8 +9,8 @@ import { makeHeightTexture, waterMaterial } from './js3d/water.js';
 import { Golfer } from './js3d/golfer.js?v=2.8.0';
 import { GrassField } from './js3d/grass.js';
 import { makeNoise, rng } from './js3d/util.js';
-import { Puppet, atlasKey, getAtlas, drawPuppet2D } from './puppet3d.js?v=2.10.0';
-import { makeRooms } from './rooms3d.js?v=2.10.0';
+import { Puppet, atlasKey, getAtlas, drawPuppet2D } from './puppet3d.js?v=2.11.0';
+import { makeRooms } from './rooms3d.js?v=2.11.0';
 
 const G = { ok: false, active: false, aimLock: null };
 let R, cam, pmrem, shared, sunDir, sunL;

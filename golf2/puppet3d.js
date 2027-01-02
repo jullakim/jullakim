@@ -6,7 +6,10 @@ const SL = { body: [80, 0, 212, 345], back: [80, 0, 212, 345], legL: [108, 240, 
 const AT = { body: [0, 0], back: [216, 0], legL: [432, 0], legR: [516, 0], top: [0, 349], blink: [216, 349], btop: [432, 349], armL: [648, 349], armR: [817, 349] };
 const FEM = new Set(['seoa', 'harin', 'mimi', 'sujin', 'hana', 'player_f']);
 const BASE = new URL('./chars/', import.meta.url).href;
-const VER = '?v=3';
+const VER = '?v=4';
+// 고화질(2배) 그림: 화면이 충분히 크고 메모리가 넉넉한 기기에서만 사용. 오래된 폰은 기본 그림.
+const HD = (() => { try { const q = new URLSearchParams(location.search).get('hd'); if (q != null) return q !== '0'; return (navigator.deviceMemory || 8) >= 4 && Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1) >= 1500; } catch (e) { return false; } })();
+const TS = HD ? 2 : 1, TW = AW * TS, TH = AH * TS, ADIR = HD ? 'hd/' : '';
 // 관절 위치(그림 좌표 px): 어깨·팔꿈치·손, 골반·무릎
 const RIG = {
   F: { h: 1.62, sh: [[146, 138], [226, 138]], el: [[78, 203], [294, 203]], tip: [[10, 268], [362, 268]], hip: [[165, 268], [207, 268]], knee: 418, ankle: 534, neck: [186, 104], rest: 0.60 },
@@ -32,14 +35,14 @@ export function getAtlas(spec) {
   const key = atlasKey(spec);
   if (atlasCache.has(key)) return atlasCache.get(key);
   let p;
-  if (spec.who !== 'player') p = loadImg(BASE + 'at_' + spec.who + '.webp' + VER);
+  if (spec.who !== 'player') p = loadImg(BASE + ADIR + 'at_' + spec.who + '.webp' + VER);
   else {
     const L = spec.look || {}, F = L.gender === 'F';
     const nm = 'player_' + (F ? 'f' : 'm') + (L.capType === 'cap' ? '_cap' : L.capType === 'visor' ? '_visor' : '');
-    p = Promise.all([loadImg(BASE + 'at_' + nm + '.webp' + VER), loadImg(BASE + 'lab_' + nm + '.png' + VER)]).then(([a, lb]) => {
-      const c = document.createElement('canvas'); c.width = AW; c.height = AH; const g = c.getContext('2d', { willReadFrequently: true });
-      g.drawImage(lb, 0, 0); const LB = g.getImageData(0, 0, AW, AH).data;
-      g.clearRect(0, 0, AW, AH); g.drawImage(a, 0, 0); const id = g.getImageData(0, 0, AW, AH), D = id.data;
+    p = Promise.all([loadImg(BASE + ADIR + 'at_' + nm + '.webp' + VER), loadImg(BASE + 'lab_' + nm + '.png' + VER)]).then(([a, lb]) => {
+      const c = document.createElement('canvas'); c.width = TW; c.height = TH; const g = c.getContext('2d', { willReadFrequently: true });
+      g.imageSmoothingEnabled = false; g.drawImage(lb, 0, 0, TW, TH); const LB = g.getImageData(0, 0, TW, TH).data;
+      g.clearRect(0, 0, TW, TH); g.imageSmoothingEnabled = true; g.drawImage(a, 0, 0, TW, TH); const id = g.getImageData(0, 0, TW, TH), D = id.data;
       const sh = hex(L.shirt || '#ffffff'), pt = hex(L.pants || '#ffffff'), hr = hex((F ? L.hairF : L.hairM) || (F ? '#7a5a4a' : '#2a2424')), cp = hex(L.cap || '#ffffff'), sk = hex(L.skin || '#fde2d2');
       let hs = 0, hn = 0;
       for (let i = 0; i < LB.length; i += 4) if (LB[i] > 100 && LB[i] < 140) { hs += D[i] * .3 + D[i + 1] * .59 + D[i + 2] * .11; hn++; }
@@ -73,8 +76,8 @@ function atlasName(spec) { if (spec.who !== 'player') return 'at_' + spec.who; c
 const depthCache = new Map();
 function getDepth(spec) {
   const nm = atlasName(spec);
-  if (!depthCache.has(nm)) depthCache.set(nm, loadImg(BASE + nm + '.webp' + VER).then(im => {
-    const c = document.createElement('canvas'); c.width = AW; c.height = AH; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+  if (!depthCache.has(nm)) depthCache.set(nm, loadImg(BASE + ADIR + nm + '.webp' + VER).then(im => {
+    const c = document.createElement('canvas'); c.width = AW; c.height = AH; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, AW, AH);
     const A = g.getImageData(0, 0, AW, AH).data;
     const al = (n, px, py) => { const [x, y, w, h] = SL[n], [ox, oy] = AT[n]; px = Math.round(px - x); py = Math.round(py - y); return px < 0 || py < 0 || px >= w || py >= h ? 0 : A[((oy + py) * AW + ox + px) * 4 + 3]; };
     const comp = (names) => { const m = new Uint8Array(FW * FH); for (const n of names) { const [x, y, w, h] = SL[n], mir = n === 'back' || n === 'btop'; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (al(n, x + i, y + j) > 110) m[(y + j) * FW + (mir ? FW - 1 - (x + i) : x + i)] = 1; } return m; };
@@ -161,21 +164,21 @@ const texCache = new Map();
 function getTex(spec) {
   const key = atlasKey(spec);
   if (!texCache.has(key)) texCache.set(key, getAtlas(spec).then(src => {
-    const c = document.createElement('canvas'); c.width = AW; c.height = AH; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0);
-    const d = g.getImageData(0, 0, AW, AH).data, n = AW * AH, ok = new Uint8Array(n);
+    const W = TW, H = TH, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, W, H);
+    const d = g.getImageData(0, 0, W, H).data, n = W * H, ok = new Uint8Array(n);
     for (let k = 0; k < n; k++) ok[k] = d[k * 4 + 3] > 40 ? 1 : 0;
-    { // 윤곽 바깥 1~2픽셀에 남은 밝은 배경색(흰 테)을 안쪽 선 색으로 덮음
-      const dep = new Uint8Array(n), NB = [-1, 1, -AW, AW, -AW - 1, -AW + 1, AW - 1, AW + 1], lum = (k) => d[k * 4] * .3 + d[k * 4 + 1] * .59 + d[k * 4 + 2] * .11;
-      for (let k = 0; k < n; k++) dep[k] = ok[k] ? 3 : 0;
-      for (let r = 1; r <= 2; r++) { const mk = []; for (let j = 1; j < AH - 1; j++) for (let i = 1; i < AW - 1; i++) { const k = j * AW + i; if (dep[k] !== 3) continue; for (let q = 0; q < 8; q++) if (dep[k + NB[q]] === r - 1) { mk.push(k); break; } } for (const k of mk) dep[k] = r; }
-      for (let r = 2; r >= 1; r--) for (let j = 1; j < AH - 1; j++) for (let i = 1; i < AW - 1; i++) { const k = j * AW + i; if (dep[k] !== r) continue; let b = -1, bl = 1e9; for (let q = 0; q < 8; q++) { const k2 = k + NB[q]; if (dep[k2] > r) { const l = lum(k2); if (l < bl) { bl = l; b = k2; } } } if (b >= 0 && lum(k) > bl + 10) { d[k * 4] = d[b * 4]; d[k * 4 + 1] = d[b * 4 + 1]; d[k * 4 + 2] = d[b * 4 + 2]; } }
+    { // 윤곽 바깥쪽에 남은 밝은 배경색(흰 테)을 안쪽 선 색으로 덮음
+      const RG = 2 * TS, dep = new Uint8Array(n), NB = [-1, 1, -W, W, -W - 1, -W + 1, W - 1, W + 1], lum = (k) => d[k * 4] * .3 + d[k * 4 + 1] * .59 + d[k * 4 + 2] * .11;
+      for (let k = 0; k < n; k++) dep[k] = ok[k] ? RG + 1 : 0;
+      for (let r = 1; r <= RG; r++) { const mk = []; for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i; if (dep[k] !== RG + 1) continue; for (let q = 0; q < 8; q++) if (dep[k + NB[q]] === r - 1) { mk.push(k); break; } } for (const k of mk) dep[k] = r; }
+      for (let r = RG; r >= 1; r--) for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i; if (dep[k] !== r) continue; let b = -1, bl = 1e9; for (let q = 0; q < 8; q++) { const k2 = k + NB[q]; if (dep[k2] > r) { const l = lum(k2); if (l < bl) { bl = l; b = k2; } } } if (b >= 0 && lum(k) > bl + 10) { d[k * 4] = d[b * 4]; d[k * 4 + 1] = d[b * 4 + 1]; d[k * 4 + 2] = d[b * 4 + 2]; } }
     }
-    { // 가장 가까운 그림 색을 바깥 10픽셀까지 번지게 함
-      let fr = []; for (let k = 0; k < n; k++) if (ok[k]) fr.push(k);
-      for (let r = 0; r < 10; r++) { const nx = []; for (const k of fr) { const i = k % AW; for (const k2 of [i ? k - 1 : -1, i < AW - 1 ? k + 1 : -1, k - AW, k + AW]) { if (k2 < 0 || k2 >= n || ok[k2]) continue; d[k2 * 4] = d[k * 4]; d[k2 * 4 + 1] = d[k * 4 + 1]; d[k2 * 4 + 2] = d[k * 4 + 2]; ok[k2] = 2; nx.push(k2); } } fr = nx; }
+    { // 가장 가까운 그림 색을 바깥으로 번지게 함 (축소돼 보일 때 가장자리 색이 섞이지 않게)
+      let fr = []; for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i; if (ok[k] && !(ok[k - 1] && ok[k + 1] && ok[k - W] && ok[k + W])) fr.push(k); }
+      for (let r = 0; r < 10 * TS; r++) { const nx = []; for (const k of fr) { const i = k % W; for (const k2 of [i ? k - 1 : -1, i < W - 1 ? k + 1 : -1, k - W, k + W]) { if (k2 < 0 || k2 >= n || ok[k2]) continue; d[k2 * 4] = d[k * 4]; d[k2 * 4 + 1] = d[k * 4 + 1]; d[k2 * 4 + 2] = d[k * 4 + 2]; ok[k2] = 2; nx.push(k2); } } fr = nx; }
     }
-    const out = new Uint8Array(n * 4); for (let j = 0; j < AH; j++) out.set(d.subarray(j * AW * 4, (j + 1) * AW * 4), (AH - 1 - j) * AW * 4);
-    const t = new THREE.DataTexture(out, AW, AH, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+    const out = new Uint8Array(n * 4); for (let j = 0; j < H; j++) out.set(d.subarray(j * W * 4, (j + 1) * W * 4), (H - 1 - j) * W * 4);
+    const t = new THREE.DataTexture(out, W, H, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t;
   }));
   return texCache.get(key);
 }
@@ -301,7 +304,7 @@ export class Puppet {
       this.chest.rotation.y = turn - hipT; this.uni.uTwist.value = turn - hipT;
       headYaw = -turn * .85 * (1 - smooth(.3, .75, uf)); headTilt = putt ? 0 : .05 * ub; headNod = .16 * (1 - smooth(.35, .8, uf));
       const c0 = this.c0, dir = V3.set(-Math.sin(phi), c0.y * Math.cos(phi), c0.z * Math.cos(phi)).normalize(), ac = Math.atan2(dir.y, dir.x);
-      for (const A of this.arms) { const [A1, A2] = ik2(A.sx, A.sy, gx, gy, A.L1, A.L2); A.up.rotation.set(0, 0, A1 - A.a0); A.fo.rotation.set(0, 0, A2 - A1); A.hd.rotation.set(0, 0, clamp(wrapPi(ac - A2), -.7, .7) * .7); }
+      for (const A of this.arms) { const [A1, A2] = ik2(A.sx, A.sy, gx, gy, A.L1, A.L2); A.up.position.z = 22; A.up.rotation.set(0, 0, A1 - A.a0); A.fo.rotation.set(0, 0, A2 - A1); A.hd.rotation.set(0, 0, clamp(wrapPi(ac - A2), -.7, .7) * .7); }
       this.club.visible = true; this.club.position.set(gx, gy, 26);
       this.club.quaternion.setFromUnitVectors(DOWN, dir);
       this.clubHead.scale.set(putt ? .8 : st.wood ? 1.3 : 1, st.wood ? 1.5 : 1, st.wood ? 2 : 1);
@@ -330,6 +333,7 @@ export class Puppet {
       aL -= sit * .10; aR += sit * .10;
       const fb = [.18 + Math.max(0, -s) * .4 * a + .8 * sit, .18 + Math.max(0, s) * .4 * a + .8 * sit];
       const A0 = this.arms[0], A1 = this.arms[1];
+      A0.up.position.z = A1.up.position.z = 9;
       if (st.wave) aR = 1.5 + Math.sin(this.t * 9) * .25;
       A0.up.rotation.set(ax - .3 * sit, 0, aL); A0.fo.quaternion.setFromAxisAngle(A0.bx, fb[0]); A0.hd.quaternion.setFromAxisAngle(A0.bx, .12);
       if (st.cup) { A1.up.rotation.set(-.55, 0, -rig.rest + .1); A1.fo.quaternion.setFromAxisAngle(A1.bx, 1.25); A1.hd.rotation.set(0, 0, 0); }
@@ -353,7 +357,7 @@ export function drawPuppet2D(g, src, spec, x, y, height, t, opt = {}) {
   const part = (name, pivot, rot = 0, sy = 1) => {
     const [sx, sy0, w, h] = SL[name], [ox, oy] = AT[name];
     g.save(); g.translate(x + (pivot[0] - 186) * k, y + (pivot[1] - 572) * k); g.rotate(-rot); g.scale(k, k * sy);
-    g.drawImage(src, ox, oy, w, h, sx - pivot[0], sy0 - pivot[1], w, h); g.restore();
+    g.drawImage(src, ox * TS, oy * TS, w * TS, h * TS, sx - pivot[0], sy0 - pivot[1], w, h); g.restore();
   };
   const br = Math.sin(t * 1.7) * 1.2 * k, blink = (t % 3.7) < 0.13;
   part('legL', rig.hip[0]); part('legR', rig.hip[1]);
